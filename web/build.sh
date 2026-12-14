@@ -4,7 +4,7 @@
 # Builds web/analyzer.js + web/analyzer.wasm with Emscripten (emcc on PATH).
 set -e
 cd "$(dirname "$0")"
-emcc -O3 -std=c++17 -I../include \
+em++ -O3 -std=c++17 -I../include \
     ../src/analyzer.cpp ../src/descriptors.cpp ../src/loudness.cpp ../src/spectrum.cpp ../src/tempokey.cpp \
     bindings.cpp \
     -sMODULARIZE=1 -sEXPORT_NAME=createAnalyzer -sENVIRONMENT=worker \
