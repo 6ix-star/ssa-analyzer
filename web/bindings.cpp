@@ -4,11 +4,11 @@
 // duration, bpm, bpmConfidence, key, scale, keyStrength, tuningCents, lufs, lra,
 // truePeakDb, samplePeakDb, rmsDb, crestFactor, centroidHz, rolloffHz, contrastDb,
 // spectralFlux, tonalClarity, attackDensity, zeroCrossingRate, dynamicComplexity, chroma[12].
-#include "sixstaraudio/analyzer.h"
+#include "ssa/analyzer.h"
 #include <emscripten/emscripten.h>
 
 extern "C" EMSCRIPTEN_KEEPALIVE void ssa_analyze(const float* left, const float* right, int n, float sampleRate, double* out) {
-    const sixstaraudio::Features f = sixstaraudio::analyze(left, right, n, sampleRate);
+    const ssa::Features f = ssa::analyze(left, right, n, sampleRate);
     const double head[] = {
         f.duration, f.bpm, f.bpmConfidence, (double)f.key, (double)f.scale, f.keyStrength, f.tuningCents,
         f.integratedLufs, f.loudnessRange, f.truePeakDb, f.samplePeakDb, f.rmsDb, f.crestFactor,

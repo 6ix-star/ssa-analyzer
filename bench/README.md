@@ -6,7 +6,7 @@ Reproduces the comparison in the main README. Everything was tuned on **dev** on
 ## 1. Build the runner
 
 ```sh
-cmake -S .. -B ../build -DSIXSTARAUDIO_BUILD_BENCH=ON
+cmake -S .. -B ../build -DSSA_BUILD_BENCH=ON
 cmake --build ../build --target tempokey-bench
 ```
 

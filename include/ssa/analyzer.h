@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio
 // SPDX-License-Identifier: MIT
-// sixstaraudio-analyzer — music analysis: tempo, key, loudness, spectral shape, dynamics.
+// ssa-analyzer — music analysis: tempo, key, loudness, spectral shape, dynamics.
 #pragma once
 
-namespace sixstaraudio {
+namespace ssa {
 
 // ── everything at once ───────────────────────────────────────────────────────
 
@@ -116,4 +116,4 @@ double attackDensity(const float* x, int n, float sampleRate);
 double zeroCrossingRate(const float* x, int n);
 double dynamicComplexity(const float* x, int n, float sampleRate);
 
-} // namespace sixstaraudio
+} // namespace ssa

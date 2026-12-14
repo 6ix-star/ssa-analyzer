@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
-namespace sixstaraudio {
+namespace ssa {
 
 constexpr double kPi = 3.14159265358979323846;
 
@@ -25,4 +25,4 @@ private:
     void fft(int size);
 };
 
-} // namespace sixstaraudio
+} // namespace ssa

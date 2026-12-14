@@ -1,20 +1,20 @@
-# sixstaraudio-analyzer
+# ssa-analyzer
 
 **Tempo, key, loudness and spectral analysis for music, in dependency-free C++17.**
 MIT-licensed, compiles to native code and to a 72 KB WebAssembly module.
 
-[![CI](https://github.com/6ix-star/sixstaraudio-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/6ix-star/sixstaraudio-analyzer/actions/workflows/ci.yml)
+[![CI](https://github.com/6ix-star/ssa-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/6ix-star/ssa-analyzer/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-7c9cff.svg)](LICENSE)
-[![Demo](https://img.shields.io/badge/demo-in%20your%20browser-7c9cff.svg)](https://6ix-star.github.io/sixstaraudio-analyzer/)
+[![Demo](https://img.shields.io/badge/demo-in%20your%20browser-7c9cff.svg)](https://6ix-star.github.io/ssa-analyzer/)
 
 This is the engine behind the [SixStarAudio Analyzer](https://sixstaraudio.com/analyzer) and the tempo and key
 detection in the [PULSTAR](https://sixstaraudio.com/pulstar) DAW. It replaced Essentia in both, and was only
 allowed to once it measured better.
 
-**[Try it in your browser →](https://6ix-star.github.io/sixstaraudio-analyzer/)** Drop a track; it is analysed
+**[Try it in your browser →](https://6ix-star.github.io/ssa-analyzer/)** Drop a track; it is analysed
 locally in WebAssembly and never uploaded.
 
-<a href="https://6ix-star.github.io/sixstaraudio-analyzer/"><img src="docs/demo.png" width="560" alt="The web demo: tempo, key, loudness and pitch-class profile of a beat"></a>
+<a href="https://6ix-star.github.io/ssa-analyzer/"><img src="docs/demo.png" width="640" alt="The web demo: spectrum, tempo, key, loudness and pitch classes of a beat"></a>
 
 ## Why use it
 
@@ -91,20 +91,20 @@ tracks at known rates, drum loops at known tempos, chord progressions in known k
 ## Usage
 
 ```cpp
-#include <sixstaraudio/analyzer.h>
+#include <ssa/analyzer.h>
 
-sixstaraudio::Features f = sixstaraudio::analyze(left, right, frames, 44100.f);   // right may be nullptr
-std::printf("%.1f BPM, %s %s, %.1f LUFS\n", f.bpm, sixstaraudio::keyName(f.key),
+ssa::Features f = ssa::analyze(left, right, frames, 44100.f);   // right may be nullptr
+std::printf("%.1f BPM, %s %s, %.1f LUFS\n", f.bpm, ssa::keyName(f.key),
             f.scale ? "minor" : "major", f.integratedLufs);
 ```
 
 Each measurement is also available on its own (`detectTempo`, `detectKey`, `integratedLoudness`, `loudnessRange`,
-`truePeak`, `spectralShape`, …), see [`include/sixstaraudio/analyzer.h`](include/sixstaraudio/analyzer.h).
+`truePeak`, `spectralShape`, …), see [`include/ssa/analyzer.h`](include/ssa/analyzer.h).
 
 From the command line:
 
 ```console
-$ sixstaraudio-analyze beat.wav
+$ ssa-analyze beat.wav
 beat.wav  (14.8 s)
 
   tempo            130.01 BPM   confidence 0.52
@@ -112,16 +112,16 @@ beat.wav  (14.8 s)
   loudness         -15.0 LUFS   range 2.1 LU
   peak             -3.00 dBTP   sample -3.00 dBFS, RMS -14.8 dBFS, crest 3.89
   ...
-$ sixstaraudio-analyze --json beat.wav
+$ ssa-analyze --json beat.wav
 ```
 
 In CMake:
 
 ```cmake
 include(FetchContent)
-FetchContent_Declare(sixstaraudio GIT_REPOSITORY https://github.com/6ix-star/sixstaraudio-analyzer.git GIT_TAG main)
-FetchContent_MakeAvailable(sixstaraudio)
-target_link_libraries(your_app PRIVATE sixstaraudio::analyzer)
+FetchContent_Declare(ssa_analyzer GIT_REPOSITORY https://github.com/6ix-star/ssa-analyzer.git GIT_TAG main)
+FetchContent_MakeAvailable(ssa_analyzer)
+target_link_libraries(your_app PRIVATE ssa::analyzer)
 ```
 
 ## How it works
@@ -155,5 +155,6 @@ The web demo: `sh web/build.sh` with [Emscripten](https://emscripten.org) on the
 
 ## License
 
-MIT © 2026 Timur Maisuradze, SIA SixStarAudio. See [LICENSE](LICENSE). Built by [SixStarAudio](https://sixstaraudio.com) — the home of the [PULSTAR](https://sixstaraudio.com/pulstar)
+MIT © 2026 Timur Maisuradze, SIA SixStarAudio. See [LICENSE](LICENSE). The demo's fonts, Orbitron and Geist, are
+under the SIL Open Font License (`web/fonts`). Built by [SixStarAudio](https://sixstaraudio.com) — the home of the [PULSTAR](https://sixstaraudio.com/pulstar)
 DAW, [free VST3 plugins](https://sixstaraudio.com/free-vst-plugins) and [free online audio tools](https://sixstaraudio.com/tools).

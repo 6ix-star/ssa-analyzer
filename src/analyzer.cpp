@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio
 // SPDX-License-Identifier: MIT
-#include "sixstaraudio/analyzer.h"
+#include "ssa/analyzer.h"
 #include <algorithm>
 #include <cmath>
 #include <vector>
 
-namespace sixstaraudio {
+namespace ssa {
 
 namespace {
 double toDb(double v) { return v > 1e-10 ? 20.0 * std::log10(v) : -120.0; }
@@ -71,4 +71,4 @@ Features analyze(const float* left, const float* right, int n, float sr) {
     return f;
 }
 
-} // namespace sixstaraudio
+} // namespace ssa

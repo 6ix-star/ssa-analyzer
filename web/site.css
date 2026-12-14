@@ -1,0 +1,70 @@
+/* Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio
+   SPDX-License-Identifier: MIT */
+
+@font-face { font-family: Orbitron; font-weight: 400 900; font-display: swap; src: url(fonts/orbitron-latin.woff2) format('woff2'); }
+@font-face { font-family: Geist; font-weight: 100 900; font-display: swap; src: url(fonts/geist-latin.woff2) format('woff2'); }
+
+:root {
+  --bg: #06070b;
+  --ink: #f2f5fa;
+  --dim: #8d95a6;
+  --dim2: #b4bbc8;
+  --line: rgba(255, 255, 255, .1);
+  --card: rgba(255, 255, 255, .035);
+  --cyan: #00d4ff;
+  --violet: #8b7bff;
+  --sans: Geist, "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--bg); }
+body { color: var(--ink); font: 400 15px/1.6 var(--sans); min-height: 100vh; }
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(900px 600px at 85% -10%, rgba(139, 123, 255, .10), transparent 70%),
+              radial-gradient(800px 600px at 5% 30%, rgba(0, 212, 255, .045), transparent 70%);
+}
+a { color: var(--cyan); text-decoration: none; }
+
+.sh { display: flex; align-items: center; justify-content: space-between; max-width: 1240px; margin: 0 auto; padding: 18px 24px; }
+.logo { display: inline-flex; align-items: center; gap: 9px; color: #fff; }
+.logo img { width: 26px; height: 26px; }
+.logo span { font: 900 13.5px Orbitron, sans-serif; letter-spacing: 3.4px; }
+.logo b { font-weight: inherit; color: var(--cyan); }
+.nav { display: flex; gap: 4px; }
+.nav a { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 999px; font: 500 14px var(--sans); color: var(--dim2); }
+.nav a:hover { background: rgba(255, 255, 255, .06); color: #fff; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 40px; padding: 0 18px; border-radius: 999px;
+  font: 600 13.5px var(--sans); color: #fff; background: rgba(255, 255, 255, .03); border: 1px solid rgba(255, 255, 255, .14);
+  cursor: pointer; white-space: nowrap; transition: border-color .2s, background .2s, box-shadow .25s; }
+.btn:hover { border-color: rgba(255, 255, 255, .3); }
+.btn.pri { background: linear-gradient(135deg, #00d4ff, #0099bb); color: #05121a; border-color: transparent; box-shadow: 0 0 22px rgba(0, 212, 255, .3); }
+.btn.pri:hover { box-shadow: 0 0 36px rgba(0, 212, 255, .55); }
+.btn.lg { height: 52px; padding: 0 26px; font-size: 15px; }
+.btn:disabled { opacity: .4; cursor: default; }
+
+main { max-width: 1240px; margin: 0 auto; padding: 0 24px 64px; }
+.hero { padding: 72px 0 40px; }
+.sig { display: flex; align-items: center; gap: 10px; font: 600 11.5px var(--sans); letter-spacing: 3px; text-transform: uppercase; color: var(--dim); margin-bottom: 18px; }
+.sig::before { content: ''; width: 22px; height: 12px; background:
+  linear-gradient(var(--cyan), var(--cyan)) 0 4px / 2px 4px no-repeat, linear-gradient(var(--cyan), var(--cyan)) 5px 1px / 2px 10px no-repeat,
+  linear-gradient(var(--cyan), var(--cyan)) 10px 0 / 2px 12px no-repeat, linear-gradient(var(--cyan), var(--cyan)) 15px 3px / 2px 6px no-repeat,
+  linear-gradient(var(--cyan), var(--cyan)) 20px 5px / 2px 2px no-repeat; }
+.disp { font: 900 clamp(34px, 5.4vw, 64px)/1.02 Orbitron, sans-serif; text-transform: uppercase; letter-spacing: .01em; }
+.disp .dim { display: block; color: rgba(255, 255, 255, .28); }
+.lead { max-width: 620px; margin-top: 22px; font-size: 17px; color: var(--dim2); }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; }
+.band { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 28px 32px; margin-top: 56px; flex-wrap: wrap; }
+.band h2 { font: 900 22px Orbitron, sans-serif; text-transform: uppercase; }
+.band p { color: var(--dim2); max-width: 620px; margin-top: 6px; }
+.band .acts { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.sf { max-width: 1240px; margin: 0 auto; padding: 28px 24px 40px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; }
+.sf .mark { font: 900 13px Orbitron, sans-serif; letter-spacing: 3px; color: #fff; }
+.sf .mark b { color: var(--cyan); font-weight: inherit; }
+
+@media (max-width: 720px) { .nav { display: none; } .hero { padding-top: 40px; } }

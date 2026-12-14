@@ -46,7 +46,7 @@ def bars(rows, title, unit, path, lower_is_better=False, xmax=None):
     ax.set_xlim(0, xmax or max(max(r[1], r[2]) for r in rows) * 1.18)
     ax.set_title(title, loc='left', fontsize=13, fontweight='bold', color=INK, pad=26)
     note = 'lower is better' if lower_is_better else 'higher is better'
-    ax.text(0, 1.02, f'■ sixstaraudio-analyzer   ', transform=ax.transAxes, color=OURS, fontsize=10)
+    ax.text(0, 1.02, f'■ ssa-analyzer   ', transform=ax.transAxes, color=OURS, fontsize=10)
     ax.text(0.27, 1.02, f'■ Essentia   ', transform=ax.transAxes, color=MUTED, fontsize=10)
     ax.text(1, 1.02, note, transform=ax.transAxes, color=MUTED, fontsize=9, ha='right')
     fig.tight_layout()

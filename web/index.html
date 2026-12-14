@@ -4,63 +4,120 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BPM, Key &amp; LUFS Analyzer in your browser · sixstaraudio-analyzer</title>
+  <title>BPM, Key &amp; LUFS Analyzer in your browser · ssa-analyzer · SixStarAudio</title>
   <meta name="description" content="Drop a track and get its tempo, key, integrated LUFS, loudness range, true peak and spectral profile. Runs locally in WebAssembly, nothing is uploaded. Open source (MIT) by SixStarAudio.">
-  <link rel="canonical" href="https://6ix-star.github.io/sixstaraudio-analyzer/">
-  <meta property="og:title" content="sixstaraudio-analyzer: BPM, key and LUFS in your browser">
-  <meta property="og:description" content="Open-source music analyzer by SixStarAudio. Tempo, key, loudness and spectrum, computed locally in WebAssembly.">
-  <meta property="og:url" content="https://6ix-star.github.io/sixstaraudio-analyzer/">
+  <link rel="canonical" href="https://6ix-star.github.io/ssa-analyzer/">
+  <meta property="og:title" content="ssa-analyzer: BPM, key and LUFS in your browser">
+  <meta property="og:description" content="The open-source analyzer behind SixStarAudio. Tempo, key, loudness and spectrum, computed locally in WebAssembly.">
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header class="sh">
+    <a class="logo" href="https://sixstaraudio.com/"><img src="logo.png" alt=""><span>SIXSTAR<b>AUDIO</b></span></a>
+    <nav class="nav">
+      <a href="https://sixstaraudio.com/pulstar">PULSTAR</a>
+      <a href="https://sixstaraudio.com/plugins">Plugins</a>
+      <a href="https://sixstaraudio.com/tools">Tools</a>
+    </nav>
+    <a class="btn" href="https://github.com/6ix-star/ssa-analyzer">GitHub</a>
+  </header>
+
   <main>
-    <header>
-      <a class="brand" href="https://sixstaraudio.com/">SixStarAudio</a>
-      <a class="gh" href="https://github.com/6ix-star/sixstaraudio-analyzer">GitHub</a>
-    </header>
+    <section class="hero">
+      <p class="sig">Open source · MIT</p>
+      <h1 class="disp">Audio analyzer<span class="dim">In your browser.</span></h1>
+      <p class="lead">Tempo, key, loudness and the full spectrum of any track. The engine behind
+        <a href="https://sixstaraudio.com/analyzer">SixStarAudio's Analyzer</a> and the <a href="https://sixstaraudio.com/pulstar">PULSTAR</a> DAW,
+        compiled to WebAssembly: your audio never leaves this page.</p>
+    </section>
 
-    <h1>Tempo, key and loudness<br><span>of any track, right in your browser</span></h1>
-    <p class="lead">The open-source analyzer behind <a href="https://sixstaraudio.com/analyzer">SixStarAudio's Analyzer</a>
-      and the <a href="https://sixstaraudio.com/pulstar">PULSTAR</a> DAW. Compiled to WebAssembly: your audio never leaves this page.</p>
-
-    <label id="drop" class="drop">
-      <input id="file" type="file" accept="audio/*">
-      <strong>Drop an audio file</strong>
-      <span>or click to choose · WAV, MP3, FLAC, AAC, OGG</span>
-    </label>
-
-    <section id="result" hidden>
-      <div class="file"><span id="name"></span><span id="time"></span></div>
-      <div class="hero">
-        <div class="card big"><small>Tempo</small><b id="bpm"></b><em id="bpmConf"></em></div>
-        <div class="card big"><small>Key</small><b id="key"></b><em id="keyConf"></em></div>
+    <section class="tool" id="tool">
+      <div class="tool-hd">
+        <div>
+          <h2>AUDIO ANALYZER</h2>
+          <p>Key &amp; BPM finder and LUFS checker: the key, tempo, loudness and spectrum of any track, in seconds.</p>
+        </div>
+        <span class="pill">Free · Open source</span>
       </div>
+      <div class="tool-body">
+        <aside class="gets">
+          <p class="cap">WHAT YOU GET</p>
+          <div class="get"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg><div><b>BPM</b><small>Tempo, in beats per minute</small></div></div>
+          <div class="get"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 4l3 3M14 7l2 2"/></svg><div><b>Key</b><small>Musical key, scale and tuning</small></div></div>
+          <div class="get"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><div><b>Notes</b><small>Chroma and tonal clarity</small></div></div>
+          <div class="get"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg><div><b>LUFS</b><small>Loudness, range and true peak</small></div></div>
+          <div class="get"><svg viewBox="0 0 24 24"><path d="M4 20V10M9 20V4M14 20v-8M19 20V7"/></svg><div><b>Spectrum</b><small>Balance, contrast, dynamics</small></div></div>
+        </aside>
+        <div class="viz"><canvas id="spectrum" width="620" height="300"></canvas></div>
+      </div>
+      <label class="tool-ft" id="drop">
+        <input id="file" type="file" accept="audio/*">
+        <div><b id="dropTitle">Drop a track</b><small id="dropSub">WAV, MP3, FLAC, AAC or OGG · analysed on your computer</small></div>
+        <span class="btn">Choose file</span>
+      </label>
+    </section>
+
+    <section class="results" id="results" hidden>
+      <p class="meta"><span id="name"></span><span id="time"></span></p>
       <div class="grid">
-        <div class="card"><small>Integrated loudness</small><b id="lufs"></b></div>
-        <div class="card"><small>Loudness range</small><b id="lra"></b></div>
-        <div class="card"><small>True peak</small><b id="tp"></b></div>
-        <div class="card"><small>Crest factor</small><b id="crest"></b></div>
-        <div class="card"><small>Spectral centroid</small><b id="centroid"></b></div>
-        <div class="card"><small>Attacks</small><b id="attacks"></b></div>
-        <div class="card"><small>Dynamic complexity</small><b id="dyn"></b></div>
-        <div class="card"><small>Tuning</small><b id="tuning"></b></div>
+        <div class="panel" style="--pa:#00d4ff">
+          <h4>RHYTHM</h4>
+          <div class="big"><b id="bpm"></b><span>BPM</span></div>
+          <div class="row"><span>Confidence</span><b id="bpmConf"></b></div>
+          <div class="row"><span>Half / double</span><b id="bpmAlt"></b></div>
+          <div class="row"><span>Attacks</span><b id="attacks"></b></div>
+        </div>
+        <div class="panel" style="--pa:#c084fc">
+          <h4>TONALITY</h4>
+          <div class="big"><b id="key"></b></div>
+          <div class="row"><span>Strength</span><b id="keyConf"></b></div>
+          <div class="row"><span>Tuning</span><b id="tuning"></b></div>
+          <div class="row"><span>Tonal clarity</span><b id="clarity"></b></div>
+        </div>
+        <div class="panel wheel" style="--pa:#f0abfc">
+          <h4>PITCH CLASSES</h4>
+          <svg id="wheel" viewBox="-130 -130 260 260"></svg>
+        </div>
+        <div class="panel" style="--pa:#fbbf24">
+          <h4>LOUDNESS</h4>
+          <div class="big"><b id="lufs"></b><span>LUFS</span></div>
+          <div class="row"><span>Loudness range</span><b id="lra"></b></div>
+          <div class="row"><span>True peak</span><b id="tp"></b></div>
+          <div class="row"><span>Sample peak · RMS</span><b id="peaks"></b></div>
+          <div class="row"><span>Crest factor</span><b id="crest"></b></div>
+        </div>
+        <div class="panel" style="--pa:#34d399">
+          <h4>SPECTRUM &amp; DYNAMICS</h4>
+          <div class="row"><span>Centroid</span><b id="centroid"></b></div>
+          <div class="row"><span>Rolloff (85%)</span><b id="rolloff"></b></div>
+          <div class="row"><span>Contrast</span><b id="contrast"></b></div>
+          <div class="row"><span>Flux</span><b id="flux"></b></div>
+          <div class="row"><span>Dynamic complexity</span><b id="dyn"></b></div>
+          <div class="row"><span>Zero crossings</span><b id="zcr"></b></div>
+        </div>
       </div>
-      <div class="card chroma"><small>Pitch-class profile</small><div id="bars"></div></div>
     </section>
 
-    <section class="more">
-      <h2>Need more than numbers?</h2>
-      <p>The same engine runs online in the <a href="https://sixstaraudio.com/analyzer">SixStarAudio Analyzer</a>, next to
-        <a href="https://sixstaraudio.com/tools">free tools</a> that separate stems, enhance vocals and master a track to a reference.
-        <a href="https://sixstaraudio.com/pulstar">PULSTAR</a> is the DAW this detector sets its project tempo with,
-        and <a href="https://sixstaraudio.com/free-vst-plugins">eight of its plugins are free</a> as VST3.</p>
+    <section class="card band">
+      <div>
+        <h2>The full analyzer</h2>
+        <p>The same engine runs online in SixStarAudio's Analyzer, next to free tools that separate stems, enhance
+          vocals and master a track to a reference. PULSTAR sets a project's tempo and key with it.</p>
+      </div>
+      <div class="acts">
+        <a class="btn pri lg" href="https://sixstaraudio.com/analyzer">Open the Analyzer</a>
+        <a class="btn lg" href="https://github.com/6ix-star/ssa-analyzer">Source and benchmarks</a>
+      </div>
     </section>
-
-    <footer>
-      <span>MIT licensed · made by <a href="https://sixstaraudio.com/">SixStarAudio</a></span>
-      <a href="https://github.com/6ix-star/sixstaraudio-analyzer">Source and benchmarks</a>
-    </footer>
   </main>
+
+  <footer class="sf">
+    <span class="mark">SIXSTAR<b>AUDIO</b></span>
+    <span>© 2026 Timur Maisuradze, SIA SixStarAudio · MIT licensed ·
+      <a href="https://sixstaraudio.com/pulstar">PULSTAR DAW</a> · <a href="https://sixstaraudio.com/free-vst-plugins">Free VST3 plugins</a></span>
+  </footer>
   <script src="app.js"></script>
 </body>
 </html>

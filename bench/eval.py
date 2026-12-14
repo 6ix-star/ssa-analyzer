@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio
 # SPDX-License-Identifier: MIT
-"""Tempo and key benchmark: sixstaraudio-analyzer against Essentia on audio with known answers.
+"""Tempo and key benchmark: ssa-analyzer against Essentia on audio with known answers.
 
 Datasets live under $MIR_DATASETS (layout in bench/README.md):
   dev     GiantSteps MTG Key, curated labels only. Everything was tuned here.
@@ -10,7 +10,7 @@ Datasets live under $MIR_DATASETS (layout in bench/README.md):
   hiphop  GTZAN hip-hop with the Kraft/Lerch keys and Marchand tempo labels.
 
   python eval.py cache                 decode every set once (16-bit mono, 11025 Hz)
-  python eval.py ours key              run sixstaraudio-analyzer, print the scores
+  python eval.py ours key              run ssa-analyzer, print the scores
   python eval.py essentia key          run Essentia (pip install essentia), cached per set
   python eval.py compare key           both side by side, with McNemar's test
 

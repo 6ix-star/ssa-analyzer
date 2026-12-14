@@ -1,14 +1,14 @@
 // Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio
 // SPDX-License-Identifier: MIT
 // Spectral shape, chroma, onsets, zero crossings and dynamic complexity.
-#include "sixstaraudio/analyzer.h"
+#include "ssa/analyzer.h"
 #include "spectrum.h"
 #include <algorithm>
 #include <cmath>
 #include <memory>
 #include <vector>
 
-namespace sixstaraudio {
+namespace ssa {
 
 namespace {
 
@@ -280,4 +280,4 @@ double dynamicComplexity(const float* x, int n, float sr) {
     return dev / (b - a);
 }
 
-} // namespace sixstaraudio
+} // namespace ssa

@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: MIT
 // Loudness after ITU-R BS.1770-4 and EBU Tech 3341/3342, and true peak after
 // BS.1770-4 Annex 2.
-#include "sixstaraudio/analyzer.h"
+#include "ssa/analyzer.h"
 #include "spectrum.h"
 #include <algorithm>
 #include <cmath>
 #include <vector>
 
-namespace sixstaraudio {
+namespace ssa {
 
 namespace {
 
@@ -166,4 +166,4 @@ double truePeak(const float* x, int n) {
     return peak;
 }
 
-} // namespace sixstaraudio
+} // namespace ssa

@@ -1,15 +1,15 @@
 // Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio
 // SPDX-License-Identifier: MIT
-// sixstaraudio-analyze — print what a WAV file measures, as text or JSON.
-//   sixstaraudio-analyze track.wav
-//   sixstaraudio-analyze --json track.wav
-#include "sixstaraudio/analyzer.h"
+// ssa-analyze — print what a WAV file measures, as text or JSON.
+//   ssa-analyze track.wav
+//   ssa-analyze --json track.wav
+#include "ssa/analyzer.h"
 #include "wav.h"
 #include <cmath>
 #include <cstdio>
 #include <string>
 
-using namespace sixstaraudio;
+using namespace ssa;
 
 static void printJson(const std::string& file, const Features& f) {
     std::printf("{\n  \"file\": \"%s\",\n  \"duration\": %.3f,\n", file.c_str(), f.duration);
@@ -48,7 +48,7 @@ int main(int argc, char** argv) {
         else path = a;
     }
     if (path.empty()) {
-        std::fprintf(stderr, "usage: sixstaraudio-analyze [--json] file.wav\n");
+        std::fprintf(stderr, "usage: ssa-analyze [--json] file.wav\n");
         return 2;
     }
     Wav wav;

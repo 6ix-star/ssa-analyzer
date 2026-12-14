@@ -8,7 +8,7 @@
 // Each input line is `id<TAB>path`, the file raw 16-bit mono PCM at 11025 Hz (eval.py
 // decodes them). Each output line is `id bpm confidence key scale strength tuning`,
 // followed with --dump by the 24-number chroma the trainer learns from.
-#include "sixstaraudio/analyzer.h"
+#include "ssa/analyzer.h"
 #include <algorithm>
 #include <atomic>
 #include <cstdint>
@@ -22,7 +22,7 @@
 #include <thread>
 #include <vector>
 
-using namespace sixstaraudio;
+using namespace ssa;
 
 static bool setParam(TempoKeyParams& p, const std::string& kv) {
     const auto eq = kv.find('=');

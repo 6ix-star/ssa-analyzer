@@ -3,7 +3,7 @@
 // Every measurement against an answer known in advance: EBU Tech 3341/3342 for
 // loudness, a sine between its samples for true peak, and signals whose tempo, key,
 // spectrum, onsets and dynamics follow from how they were built.
-#include "sixstaraudio/analyzer.h"
+#include "ssa/analyzer.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -11,7 +11,7 @@
 #include <random>
 #include <vector>
 
-using namespace sixstaraudio;
+using namespace ssa;
 
 namespace {
 

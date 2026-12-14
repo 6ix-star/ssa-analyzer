@@ -12,14 +12,14 @@
 // its autocorrelation read at each period's multiples so a period is scored by the
 // whole pulse train (Percival & Tzanetakis 2014), a log-normal tempo prior to settle
 // the octave (Ellis 2007), and the winner refined against its far multiples.
-#include "sixstaraudio/analyzer.h"
+#include "ssa/analyzer.h"
 #include "spectrum.h"
 #include <algorithm>
 #include <cmath>
 #include <memory>
 #include <vector>
 
-namespace sixstaraudio {
+namespace ssa {
 
 namespace {
 
@@ -284,4 +284,4 @@ TempoResult detectTempo(const float* x, int n, const TempoKeyParams& p) {
     return r;
 }
 
-} // namespace sixstaraudio
+} // namespace ssa

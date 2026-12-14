@@ -3,7 +3,7 @@
 #include "spectrum.h"
 #include <cmath>
 
-namespace sixstaraudio {
+namespace ssa {
 
 void Spectrum::fft(int size) {
     for (int i = 1, j = 0; i < size; ++i) {
@@ -58,4 +58,4 @@ void Spectrum::compute(const float* x, int size) {
     }
 }
 
-} // namespace sixstaraudio
+} // namespace ssa

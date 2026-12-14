@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSIXSTARAUDIO_BUILD_BENCH=ON
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSSA_BUILD_BENCH=ON
       - name: Build
         run: cmake --build build --config Release --parallel
       - name: Calibration tests
