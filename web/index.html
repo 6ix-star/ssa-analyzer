@@ -1,0 +1,66 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio. SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BPM, Key &amp; LUFS Analyzer in your browser · sixstaraudio-analyzer</title>
+  <meta name="description" content="Drop a track and get its tempo, key, integrated LUFS, loudness range, true peak and spectral profile. Runs locally in WebAssembly, nothing is uploaded. Open source (MIT) by SixStarAudio.">
+  <link rel="canonical" href="https://6ix-star.github.io/sixstaraudio-analyzer/">
+  <meta property="og:title" content="sixstaraudio-analyzer: BPM, key and LUFS in your browser">
+  <meta property="og:description" content="Open-source music analyzer by SixStarAudio. Tempo, key, loudness and spectrum, computed locally in WebAssembly.">
+  <meta property="og:url" content="https://6ix-star.github.io/sixstaraudio-analyzer/">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <a class="brand" href="https://sixstaraudio.com/">SixStarAudio</a>
+      <a class="gh" href="https://github.com/6ix-star/sixstaraudio-analyzer">GitHub</a>
+    </header>
+
+    <h1>Tempo, key and loudness<br><span>of any track, right in your browser</span></h1>
+    <p class="lead">The open-source analyzer behind <a href="https://sixstaraudio.com/analyzer">SixStarAudio's Analyzer</a>
+      and the <a href="https://sixstaraudio.com/pulstar">PULSTAR</a> DAW. Compiled to WebAssembly: your audio never leaves this page.</p>
+
+    <label id="drop" class="drop">
+      <input id="file" type="file" accept="audio/*">
+      <strong>Drop an audio file</strong>
+      <span>or click to choose · WAV, MP3, FLAC, AAC, OGG</span>
+    </label>
+
+    <section id="result" hidden>
+      <div class="file"><span id="name"></span><span id="time"></span></div>
+      <div class="hero">
+        <div class="card big"><small>Tempo</small><b id="bpm"></b><em id="bpmConf"></em></div>
+        <div class="card big"><small>Key</small><b id="key"></b><em id="keyConf"></em></div>
+      </div>
+      <div class="grid">
+        <div class="card"><small>Integrated loudness</small><b id="lufs"></b></div>
+        <div class="card"><small>Loudness range</small><b id="lra"></b></div>
+        <div class="card"><small>True peak</small><b id="tp"></b></div>
+        <div class="card"><small>Crest factor</small><b id="crest"></b></div>
+        <div class="card"><small>Spectral centroid</small><b id="centroid"></b></div>
+        <div class="card"><small>Attacks</small><b id="attacks"></b></div>
+        <div class="card"><small>Dynamic complexity</small><b id="dyn"></b></div>
+        <div class="card"><small>Tuning</small><b id="tuning"></b></div>
+      </div>
+      <div class="card chroma"><small>Pitch-class profile</small><div id="bars"></div></div>
+    </section>
+
+    <section class="more">
+      <h2>Need more than numbers?</h2>
+      <p>The same engine runs online in the <a href="https://sixstaraudio.com/analyzer">SixStarAudio Analyzer</a>, next to
+        <a href="https://sixstaraudio.com/tools">free tools</a> that separate stems, enhance vocals and master a track to a reference.
+        <a href="https://sixstaraudio.com/pulstar">PULSTAR</a> is the DAW this detector sets its project tempo with,
+        and <a href="https://sixstaraudio.com/free-vst-plugins">eight of its plugins are free</a> as VST3.</p>
+    </section>
+
+    <footer>
+      <span>MIT licensed · made by <a href="https://sixstaraudio.com/">SixStarAudio</a></span>
+      <a href="https://github.com/6ix-star/sixstaraudio-analyzer">Source and benchmarks</a>
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

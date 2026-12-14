@@ -1,0 +1,7 @@
+build/
+out/
+web/analyzer.js
+web/analyzer.wasm
+__pycache__/
+*.s16
+.DS_Store

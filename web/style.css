@@ -1,0 +1,77 @@
+/* Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio
+   SPDX-License-Identifier: MIT */
+
+:root {
+  --bg: #0b0d12;
+  --card: #12151d;
+  --line: #222736;
+  --ink: #eceff5;
+  --muted: #8b93a5;
+  --accent: #7c9cff;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  background: radial-gradient(1200px 600px at 50% -200px, #1a2140, transparent), var(--bg);
+  color: var(--ink);
+  font: 15px/1.55 Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+main { max-width: 880px; margin: 0 auto; padding: 28px 20px 48px; }
+
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 64px; }
+.brand { color: var(--ink); font-weight: 700; letter-spacing: .02em; }
+.gh { color: var(--muted); font-size: 14px; }
+
+h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.08; letter-spacing: -.025em; font-weight: 750; }
+h1 span { color: var(--muted); font-weight: 500; }
+.lead { color: var(--muted); max-width: 620px; margin: 18px 0 36px; }
+
+.drop {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 44px 20px; border: 1px dashed #3a4258; border-radius: 16px;
+  background: rgba(124, 156, 255, .04); cursor: pointer; text-align: center;
+  transition: border-color .15s, background .15s;
+}
+.drop:hover, .drop.over { border-color: var(--accent); background: rgba(124, 156, 255, .08); }
+.drop input { display: none; }
+.drop strong { font-size: 18px; }
+.drop span { color: var(--muted); font-size: 14px; }
+.drop.busy { pointer-events: none; opacity: .6; }
+
+#result { margin-top: 28px; }
+.file { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; margin-bottom: 12px; gap: 16px; }
+#name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.hero, .grid { display: grid; gap: 10px; margin-bottom: 10px; }
+.hero { grid-template-columns: 1fr 1fr; }
+.grid { grid-template-columns: repeat(4, 1fr); }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.card small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+.card b { font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.card.big b { font-size: 40px; letter-spacing: -.02em; }
+.card em { display: block; color: var(--muted); font-style: normal; font-size: 13px; }
+
+#bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; align-items: end; height: 120px; margin-top: 8px; }
+#bars div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 6px; }
+#bars i { width: 100%; border-radius: 4px 4px 2px 2px; background: #2f3750; min-height: 2px; }
+#bars i.tonic { background: var(--accent); }
+#bars span { font-size: 11px; color: var(--muted); }
+
+.more { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--line); color: var(--muted); }
+.more h2 { color: var(--ink); font-size: 18px; margin-bottom: 8px; }
+
+footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 40px; color: var(--muted); font-size: 13px; flex-wrap: wrap; }
+
+@media (max-width: 640px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+  .card.big b { font-size: 32px; }
+  header { margin-bottom: 40px; }
+}

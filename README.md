@@ -1,0 +1,159 @@
+# sixstaraudio-analyzer
+
+**Tempo, key, loudness and spectral analysis for music, in dependency-free C++17.**
+MIT-licensed, compiles to native code and to a 72 KB WebAssembly module.
+
+[![CI](https://github.com/6ix-star/sixstaraudio-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/6ix-star/sixstaraudio-analyzer/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-7c9cff.svg)](LICENSE)
+[![Demo](https://img.shields.io/badge/demo-in%20your%20browser-7c9cff.svg)](https://6ix-star.github.io/sixstaraudio-analyzer/)
+
+This is the engine behind the [SixStarAudio Analyzer](https://sixstaraudio.com/analyzer) and the tempo and key
+detection in the [PULSTAR](https://sixstaraudio.com/pulstar) DAW. It replaced Essentia in both, and was only
+allowed to once it measured better.
+
+**[Try it in your browser →](https://6ix-star.github.io/sixstaraudio-analyzer/)** Drop a track; it is analysed
+locally in WebAssembly and never uploaded.
+
+<a href="https://6ix-star.github.io/sixstaraudio-analyzer/"><img src="docs/demo.png" width="560" alt="The web demo: tempo, key, loudness and pitch-class profile of a beat"></a>
+
+## Why use it
+
+- **More exact tempo than Essentia.** The exact BPM (within 0.5) on 50.4% of GiantSteps Tempo against 37.1%, and on
+  84.7% of recent hip-hop beats against 70.6%. Both differences are significant (McNemar, p < 0.001).
+- **Key detection on par with Essentia**: 61.8% exact on GiantSteps Key against 60.4%.
+- **Loudness that follows BS.1770-4 to the letter.** Within 0.06 LU of FFmpeg's `ebur128` reference on every track
+  tested; Essentia was off by up to 0.83 LU.
+- **4.4× faster** than the Essentia pipeline it replaced.
+- **MIT, not AGPL.** Ship it inside closed-source apps, plugins and servers.
+- **No dependencies.** Five source files with their own FFT and resampler; the native and WebAssembly builds agree.
+
+## Benchmarks
+
+<img src="docs/benchmark.svg" alt="Tempo and key accuracy against Essentia">
+
+Every parameter was tuned on one set (GiantSteps MTG Key) and every number below comes from sets the tuning never saw.
+Essentia ran as `RhythmExtractor2013` (multifeature) and `KeyExtractor` with the `braw` profile, which scored best of
+its profiles on beats.
+
+| set | metric | sixstaraudio | Essentia | right only in ours / only in Essentia |
+|---|---|---|---|---|
+| GiantSteps Tempo, 660 EDM tracks | Accuracy1 / Accuracy2 | **67.1% / 86.5%** | 59.8% / 82.9% | 85 / 37, p < 0.0001 |
+| GiantSteps Tempo, Beatport labels | within 0.5 BPM | **50.4%** | 37.1% | 105 / 17, p < 0.0001 |
+| GiantSteps Key, 599 EDM tracks | exact / MIREX | **61.8% / 70.0** | 60.4% / 68.4 | 51 / 43, p = 0.47 |
+| GTZAN hip-hop, 100 excerpts | key / Accuracy1 / within 0.5 BPM | **42% / 96% / 81%** | 39.5% / 95% / 75% | |
+| Hip-hop beats 2025–26, 85 tracks* | key / Accuracy1 / within 0.5 BPM | **61.2% / 85.9% / 84.7%** | 57.6% / 77.6% / 70.6% | within 0.5: 12 / 0, p = 0.0005 |
+
+\* From 69 producers on YouTube, BPM and key as the producers labelled them. Not redistributable, so not in the
+reproducible set.
+
+Tempo is the clear win; key is a statistical tie. Deep models do better than both on key (the best published CNN
+reaches 74% on GiantSteps Key), at the cost of a neural-network runtime. [`bench/`](bench) has everything needed to
+re-run the comparison.
+
+### Loudness and the other descriptors
+
+<img src="docs/loudness.svg" alt="Loudness error against FFmpeg ebur128">
+
+On 50 tracks (beats, samples, dry vocals) every other measurement agrees with Essentia's, except where Essentia is
+wrong: its K-weighting filter at 44.1 kHz under-reads bass (−24.99 dB at 100 Hz instead of the −24.82 the published
+coefficients give), and this is where its LUFS goes astray.
+
+| measurement | median deviation from Essentia | correlation |
+|---|---|---|
+| dynamic complexity | 0.04% | 1.000 |
+| spectral centroid / rolloff / zero-crossing rate | 0.08% / 0.01% / 0.00% | 1.000 |
+| spectral flux / contrast | 0.11% / 0.70% | 1.000 / 0.999 |
+| attack density | 0.41% | 0.996 |
+| true peak | 0.007 dB | 1.000 |
+
+The calibration suite checks each measurement against answers known in advance: the EBU Tech 3341 and 3342 test
+cases, a sine sampled between its crests for true peak, 37 semitones each landing in its own pitch class, click
+tracks at known rates, drum loops at known tempos, chord progressions in known keys.
+
+## What it measures
+
+| field | what it is |
+|---|---|
+| `bpm`, `bpmConfidence` | tempo, and how far it stands above its own half and double (0.5 coin toss … 1 certain) |
+| `key`, `scale`, `keyStrength` | one of 24 keys and its probability among them |
+| `tuningCents` | the reference pitch, measured from the music rather than assumed to be A440 |
+| `integratedLufs` | ITU-R BS.1770-4 integrated loudness with both gates |
+| `loudnessRange` | EBU Tech 3342 loudness range, 3 s blocks at 10 Hz |
+| `truePeakDb` | BS.1770-4 Annex 2 true peak, 4× oversampled |
+| `samplePeakDb`, `rmsDb`, `crestFactor` | sample-level statistics |
+| `centroidHz`, `rolloffHz` | spectral balance; rolloff is where 85% of the energy lies below |
+| `contrastDb`, `spectralFlux` | spectral contrast (Jiang et al. 2002), spectral flux (Peeters 2004) |
+| `chroma[12]`, `tonalClarity` | harmonic pitch-class profile (Gómez 2006) and how diatonic it is |
+| `attackDensity` | onsets per second (Bello et al. 2005, peak picking after Brossier 2006) |
+| `dynamicComplexity` | level variation in dB (Streich 2007) |
+| `zeroCrossingRate` | sign changes per sample |
+
+## Usage
+
+```cpp
+#include <sixstaraudio/analyzer.h>
+
+sixstaraudio::Features f = sixstaraudio::analyze(left, right, frames, 44100.f);   // right may be nullptr
+std::printf("%.1f BPM, %s %s, %.1f LUFS\n", f.bpm, sixstaraudio::keyName(f.key),
+            f.scale ? "minor" : "major", f.integratedLufs);
+```
+
+Each measurement is also available on its own (`detectTempo`, `detectKey`, `integratedLoudness`, `loudnessRange`,
+`truePeak`, `spectralShape`, …), see [`include/sixstaraudio/analyzer.h`](include/sixstaraudio/analyzer.h).
+
+From the command line:
+
+```console
+$ sixstaraudio-analyze beat.wav
+beat.wav  (14.8 s)
+
+  tempo            130.01 BPM   confidence 0.52
+  key              A minor   strength 0.44, tuning +0 cents
+  loudness         -15.0 LUFS   range 2.1 LU
+  peak             -3.00 dBTP   sample -3.00 dBFS, RMS -14.8 dBFS, crest 3.89
+  ...
+$ sixstaraudio-analyze --json beat.wav
+```
+
+In CMake:
+
+```cmake
+include(FetchContent)
+FetchContent_Declare(sixstaraudio GIT_REPOSITORY https://github.com/6ix-star/sixstaraudio-analyzer.git GIT_TAG main)
+FetchContent_MakeAvailable(sixstaraudio)
+target_link_libraries(your_app PRIVATE sixstaraudio::analyzer)
+```
+
+## How it works
+
+**Tempo.** Spectral flux in 24 log-spaced bands, each band log-compressed first so a hi-hat's rise counts next to a
+kick's. The autocorrelation of that onset signal is read at each candidate period's first eight multiples, so a
+period is scored by the whole pulse train rather than one lag (Percival & Tzanetakis 2014). A log-normal prior
+around 120 BPM settles the metrical level (Ellis 2007), and the winner is refined against its far multiples, where
+one frame of error is an eighth of a frame in the period.
+
+**Key.** Spectral peaks at 11 kHz, the tuning taken as their circular mean, then a pitch-class profile where every
+peak also votes for the fundamentals it could be a harmonic of, kept separately for the bass register. The 24 keys
+are scored by weights trained discriminatively on GiantSteps MTG Key ([`bench/train.py`](bench/train.py)): the
+classic profiles (Krumhansl, Temperley) come from classical and folk music and hear beats as major. The trained
+weights turned out to be triads: tonic, third and fifth for major; tonic, fifth, minor third and minor seventh for
+minor.
+
+**Loudness.** K-weighting derived for the actual sample rate from its analog prototypes (the coefficients printed
+in BS.1770 are the 48 kHz case only), 400 ms blocks at 75% overlap, the −70 LUFS absolute and −10 LU relative gates.
+The loudness range uses the −20 LU relative gate Tech 3342 asks for.
+
+## Building
+
+```sh
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+The web demo: `sh web/build.sh` with [Emscripten](https://emscripten.org) on the path, then serve `web/`.
+
+## License
+
+MIT © 2026 Timur Maisuradze, SIA SixStarAudio. See [LICENSE](LICENSE). Built by [SixStarAudio](https://sixstaraudio.com) — the home of the [PULSTAR](https://sixstaraudio.com/pulstar)
+DAW, [free VST3 plugins](https://sixstaraudio.com/free-vst-plugins) and [free online audio tools](https://sixstaraudio.com/tools).
