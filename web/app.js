@@ -77,58 +77,125 @@ function drawSpectrum() {
 requestAnimationFrame(drawSpectrum);
 
 // ── results ──────────────────────────────────────────────────────────────────
-function confidence(c) {
-  if (c >= 0.555) return 'High';
-  if (c >= 0.537) return 'Fair';
-  return 'Could be ½ or 2×';
-}
+// The pitch-class wheel as the site draws it: twelve wedges around a ring, length by share,
+// the strongest in violet, the key in the middle.
+const WHEEL = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
-function wheel(chroma, key) {
-  const svg = $('wheel'), max = Math.max(...chroma, 1e-9), ns = 'http://www.w3.org/2000/svg';
-  const el = (tag, attrs, text) => {
-    const e = document.createElementNS(ns, tag);
-    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-    if (text) e.textContent = text;
-    return e;
-  };
-  const parts = [el('circle', { r: 92, fill: 'none', stroke: 'rgba(255,255,255,.06)' }), el('circle', { r: 46, fill: 'none', stroke: 'rgba(255,255,255,.05)' })];
-  chroma.forEach((v, i) => {
-    const a = (i / 12) * Math.PI * 2 - Math.PI / 2, len = 22 + 70 * (v / max);
-    const on = i === key;
-    parts.push(el('line', { x1: Math.cos(a) * 20, y1: Math.sin(a) * 20, x2: Math.cos(a) * len, y2: Math.sin(a) * len,
-      stroke: on ? '#f0abfc' : `rgba(192,132,252,${0.3 + 0.6 * v / max})`, 'stroke-width': on ? 9 : 7, 'stroke-linecap': 'round' }));
-    parts.push(el('text', { x: Math.cos(a) * 112, y: Math.sin(a) * 112, class: on ? 'on' : '' }, KEYS[i]));
+function wheel(values, key, scale) {
+  const CX = 150, CY = 150, R_IN = 46, R_OUT = 116, R_LBL = 133;
+  const max = Math.max(...values) || 1, peak = values.indexOf(max);
+  const p = (ang, rad) => `${(CX + Math.cos(ang) * rad).toFixed(1)},${(CY + Math.sin(ang) * rad).toFixed(1)}`;
+  let out = '';
+  for (const r of [R_IN, (R_IN + R_OUT) / 2, R_OUT]) out += `<circle cx="${CX}" cy="${CY}" r="${r}" fill="none" stroke="rgba(255,255,255,0.055)"/>`;
+  values.forEach((v, i) => {
+    const a0 = (i * 30 - 102) * Math.PI / 180, a1 = (i * 30 - 78) * Math.PI / 180;
+    const r = R_IN + (R_OUT - R_IN) * Math.max(0.04, v / max);
+    const fill = i === peak ? 'rgba(168,85,247,0.85)' : i === key ? 'rgba(168,85,247,0.6)' : 'rgba(0,212,255,0.35)';
+    out += `<path d="M${p(a0, R_IN)} L${p(a0, r)} A${r},${r} 0 0 1 ${p(a1, r)} L${p(a1, R_IN)} A${R_IN},${R_IN} 0 0 0 ${p(a0, R_IN)} Z" fill="${fill}"/>`;
+    const al = (i * 30 - 90) * Math.PI / 180;
+    out += `<text class="lb${i === peak ? ' on' : ''}" x="${(CX + Math.cos(al) * R_LBL).toFixed(1)}" y="${(CY + Math.sin(al) * R_LBL).toFixed(1)}">${WHEEL[i]}</text>`;
   });
-  parts.push(el('circle', { r: 17, fill: '#0d1016', stroke: 'rgba(240,171,252,.35)' }));
-  parts.push(el('text', { x: 0, y: 0, class: 'center' }, key >= 0 ? KEYS[key] : '—'));
-  svg.replaceChildren(...parts);
+  out += `<text class="key" x="${CX}" y="${CY - 6}">${key >= 0 ? KEYS[key] : '—'}</text>`;
+  out += `<text class="mode" x="${CX}" y="${CY + 13}">${key >= 0 ? (scale ? 'MINOR' : 'MAJOR') : ''}</text>`;
+  $('wheel').innerHTML = out;
 }
 
-function show(name, f, ms) {
+// ── the waveform and its player ──────────────────────────────────────────────
+const audio = new Audio();
+let peaks = null;
+
+function peaksOf(x, n = 1200) {
+  const out = new Float32Array(n), size = x.length / n;
+  let max = 1e-6;
+  for (let i = 0; i < n; i++) {
+    let m = 0;
+    for (let j = Math.floor(i * size), e = Math.floor((i + 1) * size); j < e; j++) { const a = Math.abs(x[j]); if (a > m) m = a; }
+    out[i] = m; if (m > max) max = m;
+  }
+  return out.map((v) => v / max);
+}
+
+function drawWave() {
+  const c = $('wave');
+  if (!peaks || !c.clientWidth) return;
+  const dpr = window.devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight;
+  if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+  const g = c.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  const bw = 3, step = 5, n = Math.floor(W / step), mid = H / 2, maxH = H * 0.86;
+  const played = audio.duration ? audio.currentTime / audio.duration * W : 0;
+  for (let i = 0; i < n; i++) {
+    const p0 = Math.floor(i / n * peaks.length), p1 = Math.max(p0 + 1, Math.floor((i + 1) / n * peaks.length));
+    let v = 0;
+    for (let k = p0; k < p1; k++) if (peaks[k] > v) v = peaks[k];
+    const h = Math.max(1.5, v * maxH), x = i * step;
+    g.fillStyle = x < played ? '#00d4ff' : 'rgba(0,190,230,0.42)';
+    g.fillRect(x, mid - h / 2, bw, h);
+  }
+  if (played > 0 && played < W) { g.fillStyle = '#9b87f5'; g.fillRect(played - 0.5, 2, 1, H - 4); }
+}
+
+const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+const PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+function tick() {
+  $('cur').textContent = clock(audio.currentTime || 0);
+  drawWave();
+  if (!audio.paused) requestAnimationFrame(tick);
+}
+audio.addEventListener('play', () => { $('play').innerHTML = PAUSE; $('play').classList.add('on'); tick(); });
+audio.addEventListener('pause', () => { $('play').innerHTML = PLAY; $('play').classList.remove('on'); tick(); });
+audio.addEventListener('ended', () => { audio.currentTime = 0; tick(); });
+$('play').addEventListener('click', () => (audio.paused ? audio.play() : audio.pause()));
+$('wave').addEventListener('click', (e) => {
+  if (!audio.duration) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  audio.currentTime = (e.clientX - r.left) / r.width * audio.duration;
+  tick();
+});
+addEventListener('resize', drawWave);
+
+function confidence(f) {
+  if (!(f.bpm > 0)) return ['no steady pulse', '#f97316'];
+  if (f.bpmConfidence >= 0.555) return ['high confidence', '#00d4ff'];
+  const alt = ` · could also be ${Math.round(f.bpm / 2)} / ${Math.round(f.bpm * 2)}`;
+  if (f.bpmConfidence >= 0.537) return ['moderate confidence' + alt, 'rgba(238,240,245,.6)'];
+  return ['low confidence' + alt, '#f97316'];
+}
+
+function show(file, f, ms) {
   const set = (id, text) => { $(id).textContent = text; };
-  set('name', name);
-  set('time', `${f.duration.toFixed(1)} s analysed in ${Math.round(ms)} ms, on this computer`);
-  set('bpm', f.bpm > 0 ? f.bpm.toFixed(1) : '—');
-  set('bpmConf', f.bpm > 0 ? confidence(f.bpmConfidence) : 'No steady pulse');
-  set('bpmAlt', f.bpm > 0 ? `${(f.bpm / 2).toFixed(1)} / ${(f.bpm * 2).toFixed(1)}` : '—');
-  set('attacks', `${f.attackDensity.toFixed(1)} / s`);
-  set('key', f.key >= 0 ? `${KEYS[f.key]} ${f.scale ? 'min' : 'maj'}` : '—');
-  set('keyConf', f.key >= 0 ? `${Math.round(f.keyStrength * 100)}%` : '—');
-  set('tuning', `${f.tuningCents >= 0 ? '+' : ''}${Math.round(f.tuningCents)} cents`);
-  set('clarity', `${Math.round(f.tonalClarity * 100)}%`);
-  set('lufs', f.lufs.toFixed(1));
+  set('name', file.name);
+  set('dur', clock(f.duration));
+  set('tot', clock(f.duration));
+  set('cur', '0:00');
+  set('time', `analysed in ${Math.round(ms)} ms, on this computer`);
+  set('bpm', f.bpm > 0 ? Math.round(f.bpm) : '—');
+  const [note, colour] = confidence(f);
+  set('bpmConf', note);
+  $('bpmConf').style.color = colour;
+  set('lufs', `${f.lufs.toFixed(1)} LUFS`);
   set('lra', `${f.lra.toFixed(1)} LU`);
-  set('tp', `${f.truePeakDb.toFixed(2)} dBTP`);
-  set('peaks', `${f.samplePeakDb.toFixed(1)} · ${f.rmsDb.toFixed(1)} dBFS`);
+  set('keyConf', f.key >= 0 ? `${Math.round(f.keyStrength * 100)}%` : '—');
+  set('clarity', `${Math.round(f.tonalClarity * 100)}%`);
+  set('tuning', `${f.tuningCents >= 0 ? '+' : ''}${Math.round(f.tuningCents)} cents`);
+  set('tp', `${f.truePeakDb.toFixed(1)} dBTP`);
+  set('peak', `${f.samplePeakDb.toFixed(1)} dBFS`);
+  set('rms', `${f.rmsDb.toFixed(1)} dB`);
   set('crest', `${(20 * Math.log10(f.crestFactor)).toFixed(1)} dB`);
+  set('dyn', `${f.dynamicComplexity.toFixed(2)} dB`);
+  set('attacks', `${f.attackDensity.toFixed(1)} / s`);
+  set('zcr', f.zeroCrossingRate.toFixed(4));
   set('centroid', `${Math.round(f.centroidHz)} Hz`);
   set('rolloff', `${Math.round(f.rolloffHz)} Hz`);
   set('contrast', `${f.contrastDb.toFixed(1)} dB`);
   set('flux', f.spectralFlux.toFixed(4));
-  set('dyn', `${f.dynamicComplexity.toFixed(1)} dB`);
-  set('zcr', f.zeroCrossingRate.toFixed(4));
-  wheel(f.chroma, f.key);
+  wheel(f.chroma, f.key, f.scale);
+  if (audio.src) URL.revokeObjectURL(audio.src);
+  audio.src = URL.createObjectURL(file);
   $('results').hidden = false;
+  drawWave();
 }
 
 async function analyse(file) {
@@ -137,17 +204,18 @@ async function analyse(file) {
   $('dropSub').textContent = file.name;
   try {
     const ctx = new AudioContext();
-    const audio = await ctx.decodeAudioData(await file.arrayBuffer());
+    const buf = await ctx.decodeAudioData(await file.arrayBuffer());
     ctx.close();
-    const left = audio.getChannelData(0);
-    const right = audio.numberOfChannels > 1 ? audio.getChannelData(1) : null;
+    const left = buf.getChannelData(0);
+    const right = buf.numberOfChannels > 1 ? buf.getChannelData(1) : null;
     const mono = right ? left.map((v, i) => (v + right[i]) / 2) : left;
-    bars = spectrumOf(mono, audio.sampleRate);
+    bars = spectrumOf(mono, buf.sampleRate);
+    peaks = peaksOf(mono);
     const result = await new Promise((resolve) => {
       worker.onmessage = ({ data }) => resolve(data);
-      worker.postMessage({ left, right, sampleRate: audio.sampleRate });
+      worker.postMessage({ left, right, sampleRate: buf.sampleRate });
     });
-    show(file.name, result.features, result.ms);
+    show(file, result.features, result.ms);
     $('dropTitle').textContent = 'Drop another track';
     $('dropSub').textContent = 'WAV, MP3, FLAC, AAC or OGG · analysed on your computer';
   } catch (e) {

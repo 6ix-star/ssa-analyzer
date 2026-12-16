@@ -60,42 +60,62 @@
     </section>
 
     <section class="results" id="results" hidden>
-      <p class="meta"><span id="name"></span><span id="time"></span></p>
+      <div class="top">
+        <div class="top-left">
+          <p class="eyebrow">TRACK</p>
+          <p class="title" id="name"></p>
+          <p class="sub"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="dur"></span><span class="dim" id="time"></span></p>
+          <div class="stage"><canvas id="wave"></canvas></div>
+          <div class="transport">
+            <button id="play" class="playbtn" type="button" aria-label="Play / pause"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+            <div class="clock"><span id="cur">0:00</span> <span class="dim">/ <span id="tot">0:00</span></span></div>
+          </div>
+          <div class="headline">
+            <div>
+              <div class="lbl">TEMPO</div>
+              <div class="val"><span id="bpm"></span><small>BPM</small></div>
+              <div class="note" id="bpmConf"></div>
+            </div>
+            <div>
+              <div class="lbl">INTEGRATED LOUDNESS</div>
+              <div class="val" id="lufs"></div>
+              <div class="note dim"><span id="lra"></span> loudness range</div>
+            </div>
+          </div>
+        </div>
+        <div class="top-right">
+          <div class="phd" style="--pa:#a855f7"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><h4>PITCH CLASS PROFILE</h4></div>
+          <svg id="wheel" viewBox="0 0 300 300" role="img" aria-label="Pitch class profile"></svg>
+          <div class="rows">
+            <div class="row"><span class="k">Key strength<small>correlation with the key profile</small></span><b class="v" style="color:#a855f7" id="keyConf"></b></div>
+            <div class="row"><span class="k">Tonal clarity<small>energy inside the 7 strongest degrees</small></span><b class="v" id="clarity"></b></div>
+            <div class="row"><span class="k">Tuning<small>offset from A = 440 Hz</small></span><b class="v" id="tuning"></b></div>
+          </div>
+        </div>
+      </div>
+
       <div class="grid">
         <div class="panel" style="--pa:#00d4ff">
-          <h4>RHYTHM</h4>
-          <div class="big"><b id="bpm"></b><span>BPM</span></div>
-          <div class="row"><span>Confidence</span><b id="bpmConf"></b></div>
-          <div class="row"><span>Half / double</span><b id="bpmAlt"></b></div>
-          <div class="row"><span>Attacks</span><b id="attacks"></b></div>
+          <div class="phd"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg><h4>LOUDNESS</h4></div>
+          <div class="row"><span class="k">True peak<small>4&times; oversampled, whole track</small></span><b class="v accent" id="tp"></b></div>
+          <div class="row"><span class="k">Sample peak<small>highest sample</small></span><b class="v" id="peak"></b></div>
+          <div class="row"><span class="k">RMS loudness<small>average level</small></span><b class="v" id="rms"></b></div>
+          <div class="row"><span class="k">Peak factor<small>crest, peak &divide; RMS</small></span><b class="v" id="crest"></b></div>
         </div>
-        <div class="panel" style="--pa:#c084fc">
-          <h4>TONALITY</h4>
-          <div class="big"><b id="key"></b></div>
-          <div class="row"><span>Strength</span><b id="keyConf"></b></div>
-          <div class="row"><span>Tuning</span><b id="tuning"></b></div>
-          <div class="row"><span>Tonal clarity</span><b id="clarity"></b></div>
+        <div class="panel" style="--pa:#3b96ff">
+          <div class="phd"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><h4>DYNAMICS</h4></div>
+          <div class="row"><span class="k">Complexity<small>loudness variation</small></span><b class="v accent" id="dyn"></b></div>
+          <div class="row"><span class="k">Attack density<small>onsets per second</small></span><b class="v" id="attacks"></b></div>
+          <div class="row"><span class="k">Zero crossing<small>noisiness proxy</small></span><b class="v" id="zcr"></b></div>
         </div>
-        <div class="panel wheel" style="--pa:#f0abfc">
-          <h4>PITCH CLASSES</h4>
-          <svg id="wheel" viewBox="-130 -130 260 260"></svg>
-        </div>
-        <div class="panel" style="--pa:#fbbf24">
-          <h4>LOUDNESS</h4>
-          <div class="big"><b id="lufs"></b><span>LUFS</span></div>
-          <div class="row"><span>Loudness range</span><b id="lra"></b></div>
-          <div class="row"><span>True peak</span><b id="tp"></b></div>
-          <div class="row"><span>Sample peak · RMS</span><b id="peaks"></b></div>
-          <div class="row"><span>Crest factor</span><b id="crest"></b></div>
-        </div>
-        <div class="panel" style="--pa:#34d399">
-          <h4>SPECTRUM &amp; DYNAMICS</h4>
-          <div class="row"><span>Centroid</span><b id="centroid"></b></div>
-          <div class="row"><span>Rolloff (85%)</span><b id="rolloff"></b></div>
-          <div class="row"><span>Contrast</span><b id="contrast"></b></div>
-          <div class="row"><span>Flux</span><b id="flux"></b></div>
-          <div class="row"><span>Dynamic complexity</span><b id="dyn"></b></div>
-          <div class="row"><span>Zero crossings</span><b id="zcr"></b></div>
+        <div class="panel wide" style="--pa:#8762fb">
+          <div class="phd"><svg viewBox="0 0 24 24"><path d="M2 12h3l3-8 4 16 4-12 2 4h4"/></svg><h4>SPECTRUM</h4></div>
+          <div class="cols">
+            <div class="row"><span class="k">Centroid<small>spectral centre of mass</small></span><b class="v accent" id="centroid"></b></div>
+            <div class="row"><span class="k">Rolloff<small>85% of the energy sits below</small></span><b class="v" id="rolloff"></b></div>
+            <div class="row"><span class="k">Contrast<small>peak minus valley per octave band</small></span><b class="v" id="contrast"></b></div>
+            <div class="row"><span class="k">Flux<small>frame-to-frame spectral change</small></span><b class="v" id="flux"></b></div>
+          </div>
         </div>
       </div>
     </section>

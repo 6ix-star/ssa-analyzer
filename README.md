@@ -14,7 +14,7 @@ allowed to once it measured better.
 **[Try it in your browser →](https://6ix-star.github.io/ssa-analyzer/)** Drop a track; it is analysed
 locally in WebAssembly and never uploaded.
 
-<a href="https://6ix-star.github.io/ssa-analyzer/"><img src="docs/demo.png" width="640" alt="The web demo: spectrum, tempo, key, loudness and pitch classes of a beat"></a>
+<a href="https://6ix-star.github.io/ssa-analyzer/"><img src="docs/demo.png" width="640" alt="The web demo: waveform, tempo, loudness and the pitch-class profile of a beat"></a>
 
 ## Why use it
 
