@@ -64,7 +64,7 @@ def items(name):
     elif name == 'key':
         d = os.path.join(ROOT, 'gs-key')
         for fn in sorted(os.listdir(os.path.join(d, 'audio'))):
-            i = fn.split('.')[0]
+            i = fn.split('.')[0].split(' ')[0]   # Beatport's 123.LOFI.mp3 or Zenodo's "123 Artist - Title.mp3"
             label = os.path.join(d, 'annotations', 'key', f'{i}.LOFI.key')
             k = parse_key(read(label)) if os.path.exists(label) else None
             if k:
@@ -106,9 +106,15 @@ def pcm(name, i):
     return os.path.join(cache_dir(name), f'{i}.s16')
 
 
+SOURCES = {'dev': 'gs-mtg-key', 'key': 'gs-key', 'tempo': 'gs-tempo', 'hiphop': 'gtzan'}
+
+
 def cache():
     jobs = []
     for name in ('dev', 'key', 'tempo', 'hiphop'):
+        if not os.path.isdir(os.path.join(ROOT, SOURCES[name])):
+            print(f'{name}: no {SOURCES[name]}/, skipped')
+            continue
         os.makedirs(cache_dir(name), exist_ok=True)
         jobs += [(src, pcm(name, i)) for i, src, _, _ in items(name) if not os.path.exists(pcm(name, i))]
 
@@ -138,6 +144,8 @@ def ours(name, args=()):
             cmd += ['--only', a[5:]]
         elif a == 'dump':
             cmd += ['--dump']
+        elif a.startswith('spec='):
+            cmd += ['--spec', a[5:]]
         elif a.startswith('weights='):
             cmd += ['--weights', a[8:]]
         else:
@@ -161,10 +169,11 @@ def essentia(name):
             return json.load(f)
     import essentia.standard as es
     rhythm, keyx = es.RhythmExtractor2013(method='multifeature'), es.KeyExtractor(profileType='braw')
+    key_only = os.environ.get('ESSENTIA_KEY_ONLY') == '1'   # the rhythm extractor is the slow part
     res = {}
     for i, src, *_ in items(name):
         audio = es.MonoLoader(filename=src, sampleRate=44100)()
-        bpm = rhythm(audio)[0]
+        bpm = 0.0 if key_only else rhythm(audio)[0]
         key, scale, strength = keyx(audio)
         res[i] = {'bpm': float(bpm), 'key': parse_key(f'{key} {scale}'), 'strength': float(strength)}
     with open(path, 'w', encoding='utf-8') as f:

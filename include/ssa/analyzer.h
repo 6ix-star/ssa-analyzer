@@ -3,6 +3,8 @@
 // ssa-analyzer — music analysis: tempo, key, loudness, spectral shape, dynamics.
 #pragma once
 
+#include <vector>
+
 namespace ssa {
 
 // ── everything at once ───────────────────────────────────────────────────────
@@ -59,6 +61,7 @@ struct TempoKeyParams {
     float chromaGamma    = 0.5f;
     const float* keyWeights = nullptr;   // 48 numbers; null = the trained defaults
     float minorBias      = 1.8616f;
+    bool  keyNet         = true;     // the trained network; false = the profile scores above
 
     int   onsetFrame     = 512;
     int   onsetHop       = 64;
@@ -88,6 +91,15 @@ struct TempoResult {
 // Mono input at kTempoKeyRate.
 KeyResult   detectKey(const float* x, int n, const TempoKeyParams& p = TempoKeyParams());
 TempoResult detectTempo(const float* x, int n, const TempoKeyParams& p = TempoKeyParams());
+
+// The spectrogram the key network reads: kKeyBands log magnitudes a frame, 24 a
+// semitone from G1 up, centred on the measured tuning, 5 frames a second. Returns the
+// number of frames; `out` holds frames x kKeyBands.
+constexpr int kKeyBands = 136, kKeyCrop = 120, kKeyCropAt = 8;
+constexpr int kKeyFrameSize = 4096, kKeyHopSize = 2205;
+int keySpectrogram(const float* x, int n, float tuningCents, std::vector<float>& out);
+// 24 scores (12 major, then 12 minor, tonic C first) from a spectrogram as above.
+bool keyNet(const float* spec, int frames, float logits[24]);
 
 // Windowed-sinc resampling to kTempoKeyRate.
 int  resampledLength(int n, float sampleRate);

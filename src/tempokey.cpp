@@ -14,6 +14,7 @@
 // the octave (Ellis 2007), and the winner refined against its far multiples.
 #include "ssa/analyzer.h"
 #include "spectrum.h"
+#include "keynet_weights.h"
 #include <algorithm>
 #include <cmath>
 #include <memory>
@@ -176,11 +177,15 @@ KeyResult detectKey(const float* x, int n, const TempoKeyParams& p) {
         r.bassChroma[i] = bmax > 0 ? bc[i] / bmax : 0.f;
     }
 
-    const float* w = p.keyWeights ? p.keyWeights : kTrainedWeights;
     float score[24];
-    for (int s = 0; s < 2; ++s)
-        for (int t = 0; t < 12; ++t)
-            score[12 * s + t] = unitDot(tc, t, w + 12 * s) + unitDot(bc, t, w + 24 + 12 * s) + (s ? p.minorBias : 0.f);
+    std::vector<float> spec;
+    const int frames = kKeyNetTrained && p.keyNet ? keySpectrogram(x, n, r.tuningCents, spec) : 0;
+    if (frames < 1 || !keyNet(spec.data(), frames, score)) {
+        const float* w = p.keyWeights ? p.keyWeights : kTrainedWeights;
+        for (int s = 0; s < 2; ++s)
+            for (int t = 0; t < 12; ++t)
+                score[12 * s + t] = unitDot(tc, t, w + 12 * s) + unitDot(bc, t, w + 24 + 12 * s) + (s ? p.minorBias : 0.f);
+    }
     const int best = (int)(std::max_element(score, score + 24) - score);
     double z = 0;
     for (float s : score) z += std::exp((double)s - score[best]);

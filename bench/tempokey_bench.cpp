@@ -3,7 +3,7 @@
 // Runs the tempo and key detectors over a list of files, in parallel.
 //
 //   tempokey-bench --list files.tsv [--threads N] [--only key|tempo] [--dump]
-//                  [--weights file] [--set name=value ...]
+//                  [--weights file] [--spec dir] [--set name=value ...]
 //
 // Each input line is `id<TAB>path`, the file raw 16-bit mono PCM at 11025 Hz (eval.py
 // decodes them). Each output line is `id bpm confidence key scale strength tuning`,
@@ -40,6 +40,7 @@ static bool setParam(TempoKeyParams& p, const std::string& kv) {
         { "onsetFrame", &p.onsetFrame }, { "onsetHop", &p.onsetHop }, { "bands", &p.bands }, { "pulses", &p.pulses },
     };
     if (k == "estimateTuning") { p.estimateTuning = v != 0; return true; }
+    if (k == "keyNet") { p.keyNet = v != 0; return true; }
     if (auto it = floats.find(k); it != floats.end()) { *it->second = (float)v; return true; }
     if (auto it = ints.find(k); it != ints.end()) { *it->second = (int)v; return true; }
     return false;
@@ -59,7 +60,7 @@ static std::vector<float> readPcm(const std::string& path) {
 
 int main(int argc, char** argv) {
     TempoKeyParams p;
-    std::string list, only;
+    std::string list, only, specDir;
     bool dump = false;
     std::vector<float> weights;
     int threads = (int)std::thread::hardware_concurrency();
@@ -69,6 +70,7 @@ int main(int argc, char** argv) {
         else if (s == "--threads" && a + 1 < argc) threads = std::atoi(argv[++a]);
         else if (s == "--only" && a + 1 < argc) only = argv[++a];
         else if (s == "--dump") dump = true;
+        else if (s == "--spec" && a + 1 < argc) specDir = argv[++a];
         else if (s == "--weights" && a + 1 < argc) {
             std::ifstream wf(argv[++a]);
             for (float v; wf >> v;) weights.push_back(v);
@@ -97,6 +99,13 @@ int main(int argc, char** argv) {
             const std::vector<float> x = readPcm(items[j].second);
             const TempoResult t = only == "key" ? TempoResult() : detectTempo(x.data(), (int)x.size(), p);
             const KeyResult k = only == "tempo" ? KeyResult() : detectKey(x.data(), (int)x.size(), p);
+            if (!specDir.empty()) {
+                // The network's input, for bench/train_keynet.py: frames x kKeyBands float32.
+                std::vector<float> spec;
+                keySpectrogram(x.data(), (int)x.size(), k.tuningCents, spec);
+                std::ofstream(specDir + "/" + items[j].first + ".f32", std::ios::binary)
+                    .write((const char*)spec.data(), (std::streamsize)(spec.size() * sizeof(float)));
+            }
             char buf[256];
             std::snprintf(buf, sizeof buf, "%s\t%.3f\t%.3f\t%d\t%d\t%.4f\t%.1f", items[j].first.c_str(),
                           t.bpm, t.confidence, k.key, k.scale, k.strength, k.tuningCents);

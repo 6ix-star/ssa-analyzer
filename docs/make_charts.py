@@ -66,6 +66,7 @@ def main():
         ('GTZAN hip-hop · exact BPM', 'GTZAN hip-hop', 'within 0.5 BPM'),
         ('GiantSteps Key · exact key', 'GiantSteps Key', 'exact key'),
         ('GiantSteps Key · MIREX score', 'GiantSteps Key', 'MIREX score'),
+        ('GTZAN hip-hop · exact key', 'GTZAN hip-hop', 'exact key'),
     ]
     bars([(label, pick[(s, m)]['ours'], pick[(s, m)]['essentia']) for label, s, m in rows],
          'Tempo and key accuracy, on data never used for tuning', '%', os.path.join(HERE, 'benchmark.svg'), xmax=112)

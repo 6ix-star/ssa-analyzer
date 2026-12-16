@@ -46,9 +46,23 @@ Essentia runs from its Python package (`pip install essentia`, Linux and macOS):
 `RhythmExtractor2013` with the default `multifeature` method and `KeyExtractor` with
 the `braw` profile, which scored best of Essentia's profiles on beats.
 
-## Retraining the key weights
+## Retraining the key network
+
+```sh
+mkdir -p $MIR_DATASETS/spec/dev
+python eval.py ours dev only=key spec=$MIR_DATASETS/spec/dev     # dump the network's input spectrograms
+python train_keynet.py                     # 60 epochs, scored on a fixed 15% of dev held out
+CH=16 HIDDEN=64 ALL=1 python train_keynet.py                       # the shipped net: all of dev, last epoch
+CH=16 HIDDEN=64 python train_keynet.py export $MIR_DATASETS/cache/keynet-16-5-64-0-all-last.pt
+```
+
+`export` writes `src/keynet_weights.h`; rebuild and run `eval.py compare key`. The shape of the shipped
+network (16 channels, 64 hidden units) and the rule "all of dev, last epoch" were fixed on the held-out part
+before the test sets were run, and the test sets were run once.
+
+## Retraining the profile weights (`keyNet=0`)
 
 ```sh
 python train.py                   # 5-fold CV on dev, then writes $MIR_DATASETS/cache/weights.txt
-python eval.py ours key weights=$MIR_DATASETS/cache/weights.txt
+python eval.py ours key keyNet=0 weights=$MIR_DATASETS/cache/weights.txt
 ```

@@ -18,7 +18,8 @@ add_library(ssa_analyzer
     src/descriptors.cpp
     src/loudness.cpp
     src/spectrum.cpp
-    src/tempokey.cpp)
+    src/tempokey.cpp
+    src/keynet.cpp)
 add_library(ssa::analyzer ALIAS ssa_analyzer)
 target_include_directories(ssa_analyzer PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>

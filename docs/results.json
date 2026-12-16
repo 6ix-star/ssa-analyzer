@@ -1,25 +1,118 @@
 {
-  "measured": "2026-09-28 (tempo, key) and 2026-10-23 (loudness, descriptors, speed)",
-  "essentia": "Essentia 2.1-beta6-dev: RhythmExtractor2013 (multifeature), KeyExtractor (braw)",
-  "tempo_key": [
-    {"set": "GiantSteps Tempo v2", "n": 660, "metric": "Accuracy1", "ours": 67.1, "essentia": 59.8, "only_ours": 85, "only_essentia": 37, "p": "<0.0001"},
-    {"set": "GiantSteps Tempo v2", "n": 660, "metric": "Accuracy2", "ours": 86.5, "essentia": 82.9},
-    {"set": "GiantSteps Tempo v1", "n": 660, "metric": "within 0.5 BPM", "ours": 50.4, "essentia": 37.1, "only_ours": 105, "only_essentia": 17, "p": "<0.0001"},
-    {"set": "GiantSteps Key", "n": 599, "metric": "exact key", "ours": 61.8, "essentia": 60.4, "only_ours": 51, "only_essentia": 43, "p": "0.47"},
-    {"set": "GiantSteps Key", "n": 599, "metric": "MIREX score", "ours": 70.0, "essentia": 68.4},
-    {"set": "GTZAN hip-hop", "n": 100, "metric": "exact key", "ours": 42.0, "essentia": 39.5},
-    {"set": "GTZAN hip-hop", "n": 100, "metric": "Accuracy1", "ours": 96.0, "essentia": 95.0},
-    {"set": "GTZAN hip-hop", "n": 100, "metric": "within 0.5 BPM", "ours": 81.0, "essentia": 75.0},
-    {"set": "Beats 2025-26 (private)", "n": 85, "metric": "exact key", "ours": 61.2, "essentia": 57.6},
-    {"set": "Beats 2025-26 (private)", "n": 85, "metric": "Accuracy1", "ours": 85.9, "essentia": 77.6},
-    {"set": "Beats 2025-26 (private)", "n": 85, "metric": "within 0.5 BPM", "ours": 84.7, "essentia": 70.6, "only_ours": 12, "only_essentia": 0, "p": "0.0005"}
-  ],
-  "loudness_vs_ffmpeg_ebur128": {
-    "tracks": 50,
-    "lufs_median_error": {"ours": 0.02, "essentia": 0.27},
-    "lufs_max_error": {"ours": 0.06, "essentia": 0.83},
-    "lra_median_error": {"ours": 0.02, "essentia": 0.08},
-    "lra_max_error": {"ours": 0.27, "essentia": 0.67}
+ "measured": "2026-09-28 (tempo), 2026-10-23 (loudness, descriptors, speed), 2026-12-16 (key, with the key network)",
+ "essentia": "Essentia 2.1-beta6-dev: RhythmExtractor2013 (multifeature), KeyExtractor (braw)",
+ "tempo_key": [
+  {
+   "set": "GiantSteps Tempo v2",
+   "n": 660,
+   "metric": "Accuracy1",
+   "ours": 67.1,
+   "essentia": 59.8,
+   "only_ours": 85,
+   "only_essentia": 37,
+   "p": "<0.0001"
   },
-  "speed": {"tracks": 50, "ours_seconds": 129, "essentia_seconds": 574}
+  {
+   "set": "GiantSteps Tempo v2",
+   "n": 660,
+   "metric": "Accuracy2",
+   "ours": 86.5,
+   "essentia": 82.9
+  },
+  {
+   "set": "GiantSteps Tempo v1",
+   "n": 660,
+   "metric": "within 0.5 BPM",
+   "ours": 50.4,
+   "essentia": 37.1,
+   "only_ours": 105,
+   "only_essentia": 17,
+   "p": "<0.0001"
+  },
+  {
+   "set": "GiantSteps Key",
+   "n": 599,
+   "metric": "exact key",
+   "ours": 69.8,
+   "essentia": 60.4,
+   "only_ours": 67,
+   "only_essentia": 11,
+   "p": "<0.0001",
+   "previous": 61.8
+  },
+  {
+   "set": "GiantSteps Key",
+   "n": 599,
+   "metric": "MIREX score",
+   "ours": 75.5,
+   "essentia": 68.5,
+   "previous": 70.0
+  },
+  {
+   "set": "GTZAN hip-hop",
+   "n": 100,
+   "metric": "exact key",
+   "ours": 51.9,
+   "essentia": 39.5,
+   "only_ours": 19,
+   "only_essentia": 9,
+   "p": "0.087",
+   "previous": 42.0
+  },
+  {
+   "set": "GTZAN hip-hop",
+   "n": 100,
+   "metric": "Accuracy1",
+   "ours": 96.0,
+   "essentia": 95.0
+  },
+  {
+   "set": "GTZAN hip-hop",
+   "n": 100,
+   "metric": "within 0.5 BPM",
+   "ours": 81.0,
+   "essentia": 75.0
+  },
+  {
+   "set": "Beats 2025-26 (private)",
+   "n": 85,
+   "metric": "Accuracy1",
+   "ours": 85.9,
+   "essentia": 77.6
+  },
+  {
+   "set": "Beats 2025-26 (private)",
+   "n": 85,
+   "metric": "within 0.5 BPM",
+   "ours": 84.7,
+   "essentia": 70.6,
+   "only_ours": 12,
+   "only_essentia": 0,
+   "p": "0.0005"
+  }
+ ],
+ "loudness_vs_ffmpeg_ebur128": {
+  "tracks": 50,
+  "lufs_median_error": {
+   "ours": 0.02,
+   "essentia": 0.27
+  },
+  "lufs_max_error": {
+   "ours": 0.06,
+   "essentia": 0.83
+  },
+  "lra_median_error": {
+   "ours": 0.02,
+   "essentia": 0.08
+  },
+  "lra_max_error": {
+   "ours": 0.27,
+   "essentia": 0.67
+  }
+ },
+ "speed": {
+  "tracks": 50,
+  "ours_seconds": 129,
+  "essentia_seconds": 574
+ }
 }
