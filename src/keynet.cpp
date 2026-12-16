@@ -61,26 +61,26 @@ inline float elu(float v) { return v > 0 ? v : std::expm1(v); }
 // 5x5 convolution over (time, frequency) with zero padding, then ELU.
 // in: [cin][T][F], out: [cout][T][F]; weights [cout][cin][5][5].
 void conv5(const float* in, int cin, float* out, int cout, int T, int F, const float* w, const float* bias) {
-    for (int o = 0; o < cout; ++o) {
-        float* y = out + (size_t)o * T * F;
-        std::fill(y, y + (size_t)T * F, bias[o]);
-        for (int i = 0; i < cin; ++i) {
-            const float* xi = in + (size_t)i * T * F;
-            const float* k = w + ((size_t)o * cin + i) * 25;
-            for (int dt = -2; dt <= 2; ++dt)
-                for (int df = -2; df <= 2; ++df) {
-                    const float kv = k[(dt + 2) * 5 + df + 2];
-                    const int t0 = std::max(0, -dt), t1 = std::min(T, T - dt);
-                    const int f0 = std::max(0, -df), f1 = std::min(F, F - df);
-                    for (int t = t0; t < t1; ++t) {
-                        const float* src = xi + (size_t)(t + dt) * F + df;
-                        float* dst = y + (size_t)t * F;
-                        for (int f = f0; f < f1; ++f) dst[f] += kv * src[f];
+    // Row by row, so the output row and the five input rows it reads stay in cache;
+    // per element the sum runs over i, dt, df in the same order as a plain loop.
+    for (int t = 0; t < T; ++t)
+        for (int o = 0; o < cout; ++o) {
+            float* dst = out + ((size_t)o * T + t) * F;
+            for (int f = 0; f < F; ++f) dst[f] = bias[o];
+            for (int i = 0; i < cin; ++i) {
+                const float* k = w + ((size_t)o * cin + i) * 25;
+                for (int dt = -2; dt <= 2; ++dt) {
+                    if (t + dt < 0 || t + dt >= T) continue;
+                    const float* src = in + ((size_t)i * T + t + dt) * F;
+                    for (int df = -2; df <= 2; ++df) {
+                        const float kv = k[(dt + 2) * 5 + df + 2];
+                        const int f0 = std::max(0, -df), f1 = std::min(F, F - df);
+                        for (int f = f0; f < f1; ++f) dst[f] += kv * src[f + df];
                     }
                 }
+            }
+            for (int f = 0; f < F; ++f) dst[f] = elu(dst[f]);
         }
-        for (size_t j = 0; j < (size_t)T * F; ++j) y[j] = elu(y[j]);
-    }
 }
 
 } // namespace
