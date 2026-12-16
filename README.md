@@ -144,7 +144,7 @@ through five 5×5 convolutions with 16 channels, a 64-unit layer per frame and 2
 (Korzeniowski & Widmer 2017). It was trained on GiantSteps MTG Key with every track transposed ±4 semitones, plus 600 synthesised diatonic
 progressions in known keys ([`bench/synth_keys.py`](bench/synth_keys.py)): on EDM previews alone it sometimes named
 the dominant or the parallel mode of a plain cadence. The progressions cost nothing on real music and took a probe of
-147 synthesised progressions from 100 right to 132 (the profile detector: 106). See
+147 synthesised progressions from 100 right to 131 (the profile detector: 106). See
 [`bench/train_keynet.py`](bench/train_keynet.py); the weights live in a generated header and run on plain loops,
 about 0.4 s for a two-minute track. The pitch-class profile drawn in the demo is still computed the classic way:
 every peak also votes for the fundamentals it could be a harmonic of. Set `TempoKeyParams::keyNet = false` for the
