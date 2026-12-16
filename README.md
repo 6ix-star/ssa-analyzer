@@ -21,7 +21,7 @@ locally in WebAssembly and never uploaded.
 - **More exact tempo than Essentia.** The exact BPM (within 0.5) on 50.4% of GiantSteps Tempo against 37.1%, and on
   84.7% of recent hip-hop beats against 70.6%. Both differences are significant (McNemar, p < 0.001).
 - **Better key detection than Essentia.** A small convolutional network, run by plain C++ with no ML runtime:
-  69.8% exact on GiantSteps Key against 60.4% (p < 0.0001), and 51.9% against 39.5% on GTZAN hip-hop.
+  68.1% exact on GiantSteps Key against 60.4%, and 56.8% against 39.5% on GTZAN hip-hop (both significant).
 - **Loudness that follows BS.1770-4 to the letter.** Within 0.06 LU of FFmpeg's `ebur128` reference on every track
   tested; Essentia was off by up to 0.83 LU.
 - **About 3.5× faster** than the Essentia pipeline it replaced (4.4× before the key network, which adds about
@@ -42,19 +42,18 @@ its profiles on beats.
 |---|---|---|---|---|
 | GiantSteps Tempo, 660 EDM tracks | Accuracy1 / Accuracy2 | **67.1% / 86.5%** | 59.8% / 82.9% | 85 / 37, p < 0.0001 |
 | GiantSteps Tempo, Beatport labels | within 0.5 BPM | **50.4%** | 37.1% | 105 / 17, p < 0.0001 |
-| GiantSteps Key, 599 EDM tracks | exact / MIREX | **69.8% / 75.5** | 60.4% / 68.5 | 67 / 11, p < 0.0001 |
-| GTZAN hip-hop, 100 excerpts | key / Accuracy1 / within 0.5 BPM | **51.9% / 96% / 81%** | 39.5% / 95% / 75% | key: 19 / 9, p = 0.09 |
+| GiantSteps Key, 599 EDM tracks | exact / MIREX | **68.1% / 74.7** | 60.4% / 68.5 | 67 / 21, p < 0.0001 |
+| GTZAN hip-hop, 100 excerpts | key / Accuracy1 / within 0.5 BPM | **56.8% / 96% / 81%** | 39.5% / 95% / 75% | key: 21 / 7, p = 0.013 |
 | Hip-hop beats 2025–26, 85 tracks* | Accuracy1 / within 0.5 BPM | **85.9% / 84.7%** | 77.6% / 70.6% | within 0.5: 12 / 0, p = 0.0005 |
 
 \* From 69 producers on YouTube, BPM and key as the producers labelled them. Not redistributable, so not in the
 reproducible set; the audio is no longer kept, so the key network was not measured on it.
 
-Tempo is a clear win, and so is key on GiantSteps (p < 0.0001); on the 81 GTZAN hip-hop excerpts that carry a key
-label the lead is 12 points, short of significance at that size (p = 0.09). Before the key network (December 2026)
-key was a statistical tie: the
-profile detector scored 61.8% / 70.0 on GiantSteps Key and 42% on GTZAN hip-hop. The network is the recipe of
-Korzeniowski & Widmer (EUSIPCO 2017), trained on the same set they used; larger networks trained on more data report
-a few points more. [`bench/`](bench) has everything needed to
+Tempo and key are both clear wins now. Before the key network (December 2026) key was a statistical tie: the
+profile detector scored 61.8% / 70.0 on GiantSteps Key and 42% on GTZAN hip-hop; the network beats it on both
+(68 / 30 tracks, p = 0.0002, and 16 / 4, p = 0.012). The network is the recipe of Korzeniowski & Widmer
+(EUSIPCO 2017), trained on the same set they used; larger networks trained on more data report a few points more.
+[`bench/`](bench) has everything needed to
 re-run the comparison.
 
 ### Loudness and the other descriptors
@@ -115,7 +114,7 @@ $ ssa-analyze beat.wav
 beat.wav  (14.8 s)
 
   tempo            130.01 BPM   confidence 0.52
-  key              A minor   strength 0.54, tuning +0 cents
+  key              A minor   strength 0.53, tuning +0 cents
   loudness         -15.0 LUFS   range 2.1 LU
   peak             -3.00 dBTP   sample -3.00 dBFS, RMS -14.8 dBFS, crest 3.89
   ...
@@ -142,8 +141,11 @@ one frame of error is an eighth of a frame in the period.
 **Key.** Spectral peaks at 11 kHz give the tuning, taken as their circular mean. A log-frequency spectrogram,
 24 bands an octave (two a semitone) from C2 to C7, centred on that tuning, five frames a second, goes
 through five 5×5 convolutions with 16 channels, a 64-unit layer per frame and 24 scores averaged over the track
-(Korzeniowski & Widmer 2017). It was trained on GiantSteps MTG Key with every track transposed ±4 semitones
-([`bench/train_keynet.py`](bench/train_keynet.py)); the weights live in a generated header and run on plain loops,
+(Korzeniowski & Widmer 2017). It was trained on GiantSteps MTG Key with every track transposed ±4 semitones, plus 600 synthesised diatonic
+progressions in known keys ([`bench/synth_keys.py`](bench/synth_keys.py)): on EDM previews alone it sometimes named
+the dominant or the parallel mode of a plain cadence. The progressions cost nothing on real music and took a probe of
+147 synthesised progressions from 100 right to 132 (the profile detector: 106). See
+[`bench/train_keynet.py`](bench/train_keynet.py); the weights live in a generated header and run on plain loops,
 about 0.4 s for a two-minute track. The pitch-class profile drawn in the demo is still computed the classic way:
 every peak also votes for the fundamentals it could be a harmonic of. Set `TempoKeyParams::keyNet = false` for the
 earlier profile scores ([`bench/train.py`](bench/train.py)).

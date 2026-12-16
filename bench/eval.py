@@ -93,6 +93,12 @@ def items(name):
             key = ((k % 12 + 9) % 12, k // 12) if k >= 0 else None   # labels count from A
             bpm = float(read(tempo_label).split()[0]) if os.path.exists(tempo_label) else None
             out.append((i, wav, key, bpm))
+    elif name == 'synth':
+        # Synthetic progressions in known keys (synth_keys.py), already PCM in the cache.
+        d = os.path.join(ROOT, 'cache', 'synth')
+        for line in read(os.path.join(d, 'labels.tsv')).splitlines():
+            i, label = line.split('\t')
+            out.append((i, os.path.join(d, f'{i}.s16'), parse_key(label), None))
     else:
         sys.exit(f'unknown set {name}')
     return out

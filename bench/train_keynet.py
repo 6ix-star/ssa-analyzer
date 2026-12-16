@@ -25,7 +25,7 @@ import eval as ev
 BANDS, CROP, AT = 136, 120, 8
 CH, LAYERS, HIDDEN = int(os.environ.get('CH', 8)), int(os.environ.get('LAYERS', 5)), int(os.environ.get('HIDDEN', 48))
 SEED = int(os.environ.get('SEED', 0))
-OUT = os.path.join(ev.ROOT or '.', 'cache', f'keynet-{CH}-{LAYERS}-{HIDDEN}-{SEED}{"-all" if os.environ.get("ALL") == "1" else ""}.pt')
+OUT = os.path.join(ev.ROOT or '.', 'cache', f'keynet-{CH}-{LAYERS}-{HIDDEN}-{SEED}{"-synth" if os.environ.get("SYNTH") == "1" else ""}{"-all" if os.environ.get("ALL") == "1" else ""}.pt')
 HEADER = os.path.join(ev.HERE, '..', 'src', 'keynet_weights.h')
 
 
@@ -100,10 +100,14 @@ def train():
     torch.set_num_threads(int(os.environ.get('THREADS', 6)))
     rng = np.random.default_rng(SEED)
     specs, labels = load('dev')
-    order = np.random.default_rng(1234).permutation(len(labels))
+    real = len(labels)
+    order = np.random.default_rng(1234).permutation(real)
     held = set(order[:len(order) * 15 // 100].tolist())          # the same held-out tracks for every run
     if os.environ.get('ALL') == '1':                              # the final fit: all of dev, the last epoch
         held = set()
+    if os.environ.get('SYNTH') == '1':                            # synth_keys.py: textbook harmony
+        sp, lb = load('synth')
+        specs, labels = specs + sp, np.concatenate([labels, lb])
     tr = [j for j in range(len(labels)) if j not in held]
     ho = sorted(held)
     model = KeyNet()

@@ -51,14 +51,19 @@ the `braw` profile, which scored best of Essentia's profiles on beats.
 ```sh
 mkdir -p $MIR_DATASETS/spec/dev
 python eval.py ours dev only=key spec=$MIR_DATASETS/spec/dev     # dump the network's input spectrograms
+python synth_keys.py 600                   # synthesised progressions in known keys
+mkdir -p $MIR_DATASETS/spec/synth
+python eval.py ours synth only=key spec=$MIR_DATASETS/spec/synth
 python train_keynet.py                     # 60 epochs, scored on a fixed 15% of dev held out
-CH=16 HIDDEN=64 ALL=1 python train_keynet.py                       # the shipped net: all of dev, last epoch
-CH=16 HIDDEN=64 python train_keynet.py export $MIR_DATASETS/cache/keynet-16-5-64-0-all-last.pt
+CH=16 HIDDEN=64 SYNTH=1 ALL=1 python train_keynet.py               # the shipped net: all of dev + synth, last epoch
+CH=16 HIDDEN=64 python train_keynet.py export $MIR_DATASETS/cache/keynet-16-5-64-0-synth-all-last.pt
 ```
 
-`export` writes `src/keynet_weights.h`; rebuild and run `eval.py compare key`. The shape of the shipped
-network (16 channels, 64 hidden units) and the rule "all of dev, last epoch" were fixed on the held-out part
-before the test sets were run, and the test sets were run once.
+`export` writes `src/keynet_weights.h`; rebuild and run `eval.py compare key`. The shape of the network
+(16 channels, 64 hidden units), the synthesised progressions and the rule "all of dev, last epoch" were chosen on
+the held-out part of dev and on synthesised probes, never on the test sets. The test sets were run twice: for the
+first net (GiantSteps Key 69.8%, GTZAN hip-hop 51.9%), which misread plain cadences in the calibration tests, and
+for the shipped one with the progressions (68.1%, 56.8%).
 
 ## Retraining the profile weights (`keyNet=0`)
 

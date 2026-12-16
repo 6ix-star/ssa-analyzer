@@ -33,10 +33,10 @@
    "set": "GiantSteps Key",
    "n": 599,
    "metric": "exact key",
-   "ours": 69.8,
+   "ours": 68.1,
    "essentia": 60.4,
    "only_ours": 67,
-   "only_essentia": 11,
+   "only_essentia": 21,
    "p": "<0.0001",
    "previous": 61.8
   },
@@ -44,7 +44,7 @@
    "set": "GiantSteps Key",
    "n": 599,
    "metric": "MIREX score",
-   "ours": 75.5,
+   "ours": 74.7,
    "essentia": 68.5,
    "previous": 70.0
   },
@@ -52,11 +52,11 @@
    "set": "GTZAN hip-hop",
    "n": 100,
    "metric": "exact key",
-   "ours": 51.9,
+   "ours": 56.8,
    "essentia": 39.5,
-   "only_ours": 19,
-   "only_essentia": 9,
-   "p": "0.087",
+   "only_ours": 21,
+   "only_essentia": 7,
+   "p": "0.013",
    "previous": 42.0
   },
   {
