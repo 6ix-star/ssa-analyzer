@@ -64,6 +64,8 @@ re-run the comparison.
 The same sets and scoring, other tools run in Docker ([`bench/others`](bench/others)). "Ours / theirs" counts
 tracks only one of the two got right (McNemar's exact test).
 
+<img src="docs/others.svg" alt="Key and tempo accuracy of ssa-analyzer, madmom, Essentia, libKeyFinder, beat_this and DeepRhythm">
+
 **Key, exact** — GiantSteps Key (599) and GTZAN hip-hop (81):
 
 | tool | GiantSteps | ours / theirs | GTZAN hip-hop | ours / theirs |
@@ -90,6 +92,16 @@ metrical level of EDM better (beat_this by 16 points), while on hip-hop every to
 one that gets the BPM exact — what a DAW needs when it sets its tempo from the answer. The published state of the
 art on GiantSteps Tempo v2 is about 90% (TempoCNN, Schreiber & Müller 2018), not reproduced here because its code
 and weights are AGPL / non-commercial.
+
+### Speed
+
+<img src="docs/speed.svg" alt="CPU time per three-minute track by stage, before and after the December 2026 speed-up">
+
+One core of an i7-11800H, a three-minute track. The December 2026 pass changed how the numbers are computed, not
+what they are: the spectrum is a real-input radix-4 SIMD FFT (115 → 15 µs per 4096-point frame, and more exact:
+−145 dB against a double-precision DFT, the old FFT −100), the key network's convolutions run four channels at a
+time with each sum in the same order, and onset detection lost its `atan2`/`cos`. Tempo and key came out identical
+on all 2,785 benchmark tracks; the calibration suite (`ctest`) passes unchanged.
 
 ### Loudness and the other descriptors
 

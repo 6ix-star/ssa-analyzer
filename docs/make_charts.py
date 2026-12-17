@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio
 # SPDX-License-Identifier: MIT
-"""Draws docs/benchmark.svg and docs/loudness.svg from docs/results.json."""
+"""Draws docs/benchmark.svg, loudness.svg, others.svg and speed.svg from docs/results.json."""
 import json
 import os
 
@@ -54,6 +54,58 @@ def bars(rows, title, unit, path, lower_is_better=False, xmax=None):
     plt.close(fig)
 
 
+def others(o, path):
+    """Four panels, every tool on the same sets; ssa-analyzer in colour."""
+    panels = [('key_giantsteps_exact', 'Key · GiantSteps (599)'), ('key_gtzan_hiphop_exact', 'Key · GTZAN hip-hop (81)'),
+              ('tempo_giantsteps_acc1', 'Tempo Accuracy1 · GiantSteps (661)'),
+              ('tempo_gtzan_hiphop_within_0_5', 'Exact BPM (±0.5) · GTZAN hip-hop (100)')]
+    fig, axs = plt.subplots(2, 2, figsize=(11, 6.4), dpi=100)
+    fig.patch.set_facecolor(BG)
+    for ax, (k, title) in zip(axs.flat, panels):
+        style(ax, fig)
+        items = sorted(o[k].items(), key=lambda kv: kv[1])
+        ys = range(len(items))
+        ax.barh(ys, [v for _, v in items], 0.62, color=[OURS if n == 'ssa-analyzer' else THEIRS for n, _ in items])
+        for y, (n, v) in zip(ys, items):
+            ax.text(v, y, f'  {v:g}%', va='center', fontsize=9.5, color=INK if n == 'ssa-analyzer' else MUTED,
+                    fontweight='bold' if n == 'ssa-analyzer' else 'normal')
+        ax.set_yticks(list(ys))
+        ax.set_yticklabels([n for n, _ in items], fontsize=9.5)
+        for t in ax.get_yticklabels():
+            if t.get_text() == 'ssa-analyzer':
+                t.set_color(OURS); t.set_fontweight('bold')
+        ax.set_xlim(0, 100)
+        ax.set_title(title, loc='left', fontsize=11, fontweight='bold', color=INK, pad=8)
+    fig.suptitle('Against other analyzers, on the same data (higher is better)', x=0.01, ha='left', fontsize=13,
+                 fontweight='bold', color=INK)
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    fig.savefig(path, facecolor=BG)
+    plt.close(fig)
+
+
+def speed(sp, path):
+    """Milliseconds per stage for a three-minute track, before and after the December 2026 speed-up."""
+    fig, ax = plt.subplots(figsize=(9, 2.6), dpi=100)
+    style(ax, fig)
+    shades = ['#5b6272', '#7c9cff', '#a855f7', '#00d4ff', '#4a5163', '#3b4252', '#ff4fc0', '#2b303b']
+    for y, key in ((1, 'before'), (0, 'after')):
+        left = 0
+        for name, ms, c in zip(sp['stages'], sp[key], shades):
+            ax.barh(y, ms, 0.56, left=left, color=c, edgecolor=BG, linewidth=1)
+            if ms > 300:
+                ax.text(left + ms / 2, y, name, ha='center', va='center', fontsize=8.5, color='#0b0d12')
+            left += ms
+        ax.text(left, y, f'  {left / 1000:.2f} s', va='center', fontsize=10, color=INK, fontweight='bold')
+    ax.set_yticks([0, 1])
+    ax.set_yticklabels(['now', 'before'], fontsize=10.5)
+    ax.set_xlim(0, sum(sp['before']) * 1.15)
+    ax.set_title('CPU time per three-minute track, by stage (lower is better)', loc='left', fontsize=13,
+                 fontweight='bold', color=INK, pad=12)
+    fig.tight_layout()
+    fig.savefig(path, facecolor=BG)
+    plt.close(fig)
+
+
 def main():
     with open(os.path.join(HERE, 'results.json'), encoding='utf-8') as f:
         r = json.load(f)
@@ -78,6 +130,8 @@ def main():
           ('Loudness range · worst error', l['lra_max_error']['ours'], l['lra_max_error']['essentia'])],
          'Loudness error against FFmpeg ebur128 (50 tracks)', ' LU', os.path.join(HERE, 'loudness.svg'),
          lower_is_better=True)
+    others(r['others'], os.path.join(HERE, 'others.svg'))
+    speed(r['speed_3min_ms'], os.path.join(HERE, 'speed.svg'))
 
 
 if __name__ == '__main__':

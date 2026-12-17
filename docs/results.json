@@ -1,5 +1,5 @@
 {
- "measured": "2026-09-28 (tempo), 2026-10-23 (loudness, descriptors, speed), 2026-12-16 (key, with the key network)",
+ "measured": "2026-09-28 (tempo), 2026-10-23 (loudness, descriptors, speed), 2026-12-16 (key, with the key network), 2026-12-17 (other analyzers, speed-up)",
  "essentia": "Essentia 2.1-beta6-dev: RhythmExtractor2013 (multifeature), KeyExtractor (braw)",
  "tempo_key": [
   {
@@ -114,5 +114,77 @@
   "tracks": 50,
   "ours_seconds": 129,
   "essentia_seconds": 574
+ },
+ "others": {
+  "note": "2026-12-17, same sets and scoring (bench/others); GiantSteps Tempo 661 tracks, v2 labels for Accuracy1",
+  "key_giantsteps_exact": {
+   "ssa-analyzer": 68.1,
+   "madmom (CNN)": 67.8,
+   "Essentia edmm": 64.9,
+   "Essentia bgate": 61.3,
+   "libKeyFinder": 60.6,
+   "Essentia edma": 58.6
+  },
+  "key_gtzan_hiphop_exact": {
+   "ssa-analyzer": 56.8,
+   "madmom (CNN)": 55.6,
+   "Essentia edmm": 44.4,
+   "Essentia edma": 37.0,
+   "Essentia bgate": 35.8,
+   "libKeyFinder": 29.6
+  },
+  "tempo_giantsteps_acc1": {
+   "beat_this": 83.5,
+   "DeepRhythm": 71.3,
+   "ssa-analyzer": 67.0,
+   "madmom": 65.1,
+   "Essentia RhythmExtractor": 60.1,
+   "Essentia Percival": 51.1
+  },
+  "tempo_gtzan_hiphop_within_0_5": {
+   "ssa-analyzer": 81,
+   "Essentia RhythmExtractor": 77,
+   "Essentia Percival": 72,
+   "madmom": 51,
+   "DeepRhythm": 42,
+   "beat_this": 23
+  }
+ },
+ "speed_3min_ms": {
+  "note": "one core, i7-11800H, a three-minute track; the resampler to 11025 Hz unchanged",
+  "stages": [
+   "resample",
+   "tempo",
+   "key",
+   "spectrum",
+   "loudness",
+   "true peak",
+   "onsets",
+   "other"
+  ],
+  "before": [
+   690,
+   430,
+   2050,
+   783,
+   193,
+   220,
+   705,
+   35
+  ],
+  "after": [
+   700,
+   182,
+   557,
+   427,
+   194,
+   134,
+   127,
+   26
+  ],
+  "process_wall_s": {
+   "before": 4.9,
+   "after": 2.25
+  }
  }
 }
