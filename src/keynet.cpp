@@ -59,28 +59,41 @@ namespace {
 inline float elu(float v) { return v > 0 ? v : std::expm1(v); }
 
 // 5x5 convolution over (time, frequency) with zero padding, then ELU.
-// in: [cin][T][F], out: [cout][T][F]; weights [cout][cin][5][5].
-void conv5(const float* in, int cin, float* out, int cout, int T, int F, const float* w, const float* bias) {
-    // Row by row, so the output row and the five input rows it reads stay in cache;
-    // per element the sum runs over i, dt, df in the same order as a plain loop.
-    for (int t = 0; t < T; ++t)
-        for (int o = 0; o < cout; ++o) {
-            float* dst = out + ((size_t)o * T + t) * F;
-            for (int f = 0; f < F; ++f) dst[f] = bias[o];
-            for (int i = 0; i < cin; ++i) {
-                const float* k = w + ((size_t)o * cin + i) * 25;
-                for (int dt = -2; dt <= 2; ++dt) {
-                    if (t + dt < 0 || t + dt >= T) continue;
-                    const float* src = in + ((size_t)i * T + t + dt) * F;
-                    for (int df = -2; df <= 2; ++df) {
-                        const float kv = k[(dt + 2) * 5 + df + 2];
-                        const int f0 = std::max(0, -df), f1 = std::min(F, F - df);
-                        for (int f = f0; f < f1; ++f) dst[f] += kv * src[f + df];
+// in: [cin][T][F], out: [16][T][F]; weights [16][cin][5][5]. The 16 output channels are
+// summed side by side, four to a vector; each element still adds its terms in the plain
+// loop's order (i, dt, df), so the sums are the same to the bit.
+void conv5(const float* in, int cin, float* out, int T, int F, const float* w, const float* bias) {
+    using namespace simd4;
+    constexpr int C = 16;
+    static_assert(kKeyChannels == C, "conv5 sums sixteen channels");
+    std::vector<float> wt((size_t)cin * 25 * C);         // [i][dt][df][o]
+    for (int o = 0; o < C; ++o)
+        for (int i = 0; i < cin; ++i)
+            for (int k = 0; k < 25; ++k) wt[((size_t)i * 25 + k) * C + o] = w[((size_t)o * cin + i) * 25 + k];
+    const F4 b0 = load(bias), b1 = load(bias + 4), b2 = load(bias + 8), b3 = load(bias + 12);
+    float acc[C];
+    for (int t = 0; t < T; ++t) {
+        const int dt0 = std::max(-2, -t), dt1 = std::min(2, T - 1 - t);
+        for (int f = 0; f < F; ++f) {
+            const int df0 = std::max(-2, -f), df1 = std::min(2, F - 1 - f);
+            F4 a0 = b0, a1 = b1, a2 = b2, a3 = b3;
+            for (int i = 0; i < cin; ++i)
+                for (int dt = dt0; dt <= dt1; ++dt) {
+                    const float* src = in + ((size_t)i * T + t + dt) * F + f;
+                    const float* wk = wt.data() + ((size_t)i * 25 + (dt + 2) * 5 + 2) * C;
+                    for (int df = df0; df <= df1; ++df) {
+                        const F4 v = all(src[df]);
+                        const float* q = wk + df * C;
+                        a0 = add(a0, mul(load(q), v));
+                        a1 = add(a1, mul(load(q + 4), v));
+                        a2 = add(a2, mul(load(q + 8), v));
+                        a3 = add(a3, mul(load(q + 12), v));
                     }
                 }
-            }
-            for (int f = 0; f < F; ++f) dst[f] = elu(dst[f]);
+            store(acc, a0); store(acc + 4, a1); store(acc + 8, a2); store(acc + 12, a3);
+            for (int o = 0; o < C; ++o) out[((size_t)o * T + t) * F + f] = elu(acc[o]);
         }
+    }
 }
 
 } // namespace
@@ -98,27 +111,37 @@ bool keyNet(const float* spec, int frames, float logits[24]) {
     for (int t = 0; t < T; ++t)
         for (int f = 0; f < F; ++f) a[(size_t)t * F + f] = spec[(size_t)t * kKeyBands + kKeyCropAt + f] - (float)mean;
 
-    conv5(a.data(), 1, b.data(), C, T, F, kConvW[0], kConvB[0]);
+    conv5(a.data(), 1, b.data(), T, F, kConvW[0], kConvB[0]);
     for (int l = 1; l < kKeyConvLayers; ++l) {
-        conv5(b.data(), C, a.data(), C, T, F, kConvW[l], kConvB[l]);
+        conv5(b.data(), C, a.data(), T, F, kConvW[l], kConvB[l]);
         std::swap(a, b);
     }
 
     // Per frame: all channels and bands to kKeyHidden units, ELU, then 24 scores;
-    // the track's scores are their mean over frames.
+    // the track's scores are their mean over frames. The units are summed side by side,
+    // each over (c, f) in the plain order.
+    using namespace simd4;
+    static_assert(kKeyHidden % 4 == 0, "dense units in fours");
+    constexpr int U = kKeyHidden, V = U / 4;
+    std::vector<float> wt((size_t)C * F * U);              // [c][f][u]
+    for (int u = 0; u < U; ++u)
+        for (int j = 0; j < C * F; ++j) wt[(size_t)j * U + u] = kDenseW[(size_t)u * C * F + j];
     double sum[24] = {};
-    float h[kKeyHidden];
+    float h[U];
     for (int t = 0; t < T; ++t) {
-        for (int u = 0; u < kKeyHidden; ++u) {
-            const float* w = kDenseW + (size_t)u * C * F;
-            float s = kDenseB[u];
-            for (int c = 0; c < C; ++c) {
-                const float* x = b.data() + ((size_t)c * T + t) * F;
-                const float* wc = w + (size_t)c * F;
-                for (int f = 0; f < F; ++f) s += wc[f] * x[f];
+        F4 acc[V];
+        for (int v = 0; v < V; ++v) acc[v] = load(kDenseB + 4 * v);
+        for (int c = 0; c < C; ++c) {
+            const float* x = b.data() + ((size_t)c * T + t) * F;
+            const float* wc = wt.data() + (size_t)c * F * U;
+            for (int f = 0; f < F; ++f) {
+                const F4 xv = all(x[f]);
+                const float* q = wc + (size_t)f * U;
+                for (int v = 0; v < V; ++v) acc[v] = add(acc[v], mul(load(q + 4 * v), xv));
             }
-            h[u] = elu(s);
         }
+        for (int v = 0; v < V; ++v) store(h + 4 * v, acc[v]);
+        for (int u = 0; u < U; ++u) h[u] = elu(h[u]);
         for (int k = 0; k < 24; ++k) {
             float s = kOutB[k];
             for (int u = 0; u < kKeyHidden; ++u) s += kOutW[k * kKeyHidden + u] * h[u];

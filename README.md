@@ -24,8 +24,11 @@ locally in WebAssembly and never uploaded.
   68.1% exact on GiantSteps Key against 60.4%, and 56.8% against 39.5% on GTZAN hip-hop (both significant).
 - **Loudness that follows BS.1770-4 to the letter.** Within 0.06 LU of FFmpeg's `ebur128` reference on every track
   tested; Essentia was off by up to 0.83 LU.
-- **About 3.5× faster** than the Essentia pipeline it replaced (4.4× before the key network, which adds about
-  0.4 s per two-minute track).
+- **Faster than the Essentia pipeline it replaced:** 3.5× with the key network, and the December 2026 speed-up
+  (a real-input SIMD FFT, vectorised convolutions) more than halved the time again: 5.1 → 2.35 s of CPU for a
+  three-minute track, with tempo and key unchanged on all 2,785 benchmark tracks.
+- **Measured against the others, not only Essentia:** on key it matches madmom's CNN and beats Essentia's EDM
+  profiles and libKeyFinder; on hip-hop tempo it is the most exact of all six (see below).
 - **MIT, not AGPL.** Ship it inside closed-source apps, plugins and servers.
 - **No dependencies.** Six source files with their own FFT, resampler and network; the native and WebAssembly builds agree.
 
@@ -55,6 +58,38 @@ profile detector scored 61.8% / 70.0 on GiantSteps Key and 42% on GTZAN hip-hop;
 (EUSIPCO 2017), trained on the same set they used; larger networks trained on more data report a few points more.
 [`bench/`](bench) has everything needed to
 re-run the comparison.
+
+### Against other analyzers
+
+The same sets and scoring, other tools run in Docker ([`bench/others`](bench/others)). "Ours / theirs" counts
+tracks only one of the two got right (McNemar's exact test).
+
+**Key, exact** — GiantSteps Key (599) and GTZAN hip-hop (81):
+
+| tool | GiantSteps | ours / theirs | GTZAN hip-hop | ours / theirs |
+|---|---|---|---|---|
+| **ssa-analyzer** | **68.1%** | | **56.8%** | |
+| madmom key CNN (CC BY-NC-SA weights) | 67.8% | 38 / 36, p = 0.91 | 55.6% | 10 / 9, p = 1 |
+| Essentia `KeyExtractor`, `edmm` profile | 64.9% | 65 / 46, p = 0.087 | 44.4% | 15 / 5, p = 0.041 |
+| Essentia `KeyExtractor`, default `bgate` | 61.3% | 67 / 26, p < 0.0001 | 35.8% | 24 / 7, p = 0.003 |
+| libKeyFinder (Mixxx) | 60.6% | 79 / 34, p < 0.0001 | 29.6% | 25 / 3, p < 0.0001 |
+
+**Tempo** — GiantSteps Tempo (661, crowd-tapped v2 labels for Accuracy1) and GTZAN hip-hop (100):
+
+| tool | GiantSteps Acc1 | ours / theirs | GTZAN hip-hop Acc1 / within 0.5 BPM | within 0.5: ours / theirs |
+|---|---|---|---|---|
+| beat_this (2024, BPM from beats) | **83.5%** | 47 / 156, p < 0.0001 | 95% / 23% | 63 / 5, p < 0.0001 |
+| DeepRhythm | 71.3% | 14 / 42, p = 0.0002 | 97% / 42% | 42 / 3, p < 0.0001 |
+| **ssa-analyzer** | 67.0% | | 96% / **81%** | |
+| madmom `TempoEstimationProcessor` | 65.1% | 105 / 92, p = 0.39 | 94% / 51% | 35 / 5, p < 0.0001 |
+| Essentia `RhythmExtractor2013` | 60.1% | 84 / 38, p < 0.0001 | 95% / 77% | 7 / 3, p = 0.34 |
+| Essentia `PercivalBpmEstimator` | 51.1% | 131 / 26, p < 0.0001 | 96% / 72% | 14 / 5, p = 0.064 |
+
+So: on key the network ties the best open model and its weights are MIT; on tempo the deep beat trackers pick the
+metrical level of EDM better (beat_this by 16 points), while on hip-hop every tool finds the level and ours is the
+one that gets the BPM exact — what a DAW needs when it sets its tempo from the answer. The published state of the
+art on GiantSteps Tempo v2 is about 90% (TempoCNN, Schreiber & Müller 2018), not reproduced here because its code
+and weights are AGPL / non-commercial.
 
 ### Loudness and the other descriptors
 

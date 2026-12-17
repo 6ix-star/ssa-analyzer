@@ -193,20 +193,28 @@ double attackDensity(const float* x, int n, float sr) {
     auto sp = std::make_unique<Spectrum>();
     const int frames = (n - N) / H + 1;
     std::vector<double> hfc(frames, 0.0), cd(frames, 0.0);
-    std::vector<float> m1(kBins, 0.f), p1(kBins, 0.f), p2(kBins, 0.f);
+    // Phases as unit phasors (a silent bin has phase 0): the predicted phase 2*p1 - p2 and its
+    // cosine against the current phase come from complex products, with no atan2 or cos per bin.
+    std::vector<float> m1(kBins, 0.f), u1r(kBins, 1.f), u1i(kBins, 0.f), u2r(kBins, 1.f), u2i(kBins, 0.f);
 
     for (int f = 0; f < frames; ++f) {
         sp->compute(x + (size_t)f * H, N);
         double h = 0, c = 0;
         for (int b = 0; b < kBins; ++b) {
             const double m = sp->mag[b];
-            const float ph = std::atan2(sp->im[b], sp->re[b]);
+            const double xr = sp->re[b], xi = sp->im[b], r = std::sqrt(xr * xr + xi * xi);
+            const double ur = r > 0 ? xr / r : 1.0, ui = r > 0 ? xi / r : 0.0;
             h += b * m;
-            // Distance from where a steady partial would be now, in magnitude and phase.
-            const double dphi = ph - (2.0 * p1[b] - p2[b]);
-            c += std::sqrt(std::max(0.0, m1[b] * m1[b] + m * m - 2.0 * m1[b] * m * std::cos(dphi)));
-            p2[b] = p1[b];
-            p1[b] = ph;
+            // Distance from where a steady partial would be now, in magnitude and phase:
+            // cos(p - (2*p1 - p2)) = Re(u * conj(u1)^2 * u2).
+            const double ar = (double)u1r[b] * u1r[b] - (double)u1i[b] * u1i[b], ai = -2.0 * u1r[b] * u1i[b];
+            const double br = ar * u2r[b] - ai * u2i[b], bi = ar * u2i[b] + ai * u2r[b];
+            const double cosd = ur * br - ui * bi;
+            c += std::sqrt(std::max(0.0, m1[b] * m1[b] + m * m - 2.0 * m1[b] * m * cosd));
+            u2r[b] = u1r[b];
+            u2i[b] = u1i[b];
+            u1r[b] = (float)ur;
+            u1i[b] = (float)ui;
             m1[b] = (float)m;
         }
         hfc[f] = h;

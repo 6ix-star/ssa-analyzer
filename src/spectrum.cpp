@@ -47,8 +47,38 @@ void Spectrum::compute(const float* x, int size) {
         winGain_ = (float)(sum / size);
         winSize_ = size;
     }
-    for (int i = 0; i < size; ++i) { re[i] = x[i] * win_[i]; im[i] = 0.f; }
-    fft(size);
+    if (size >= 32) {
+        // Real input: even samples as the real part, odd as the imaginary, through a
+        // complex FFT half the size, then split into bins 0 ... size/2.
+        const int m = size / 2;
+        if (splitSize_ != size) {
+            splitSize_ = size;
+            half_.init(m);
+            for (int k = 0; k <= m; ++k) {
+                const double a = -2 * kPi * k / size;
+                splitRe_[k] = (float)std::cos(a);
+                splitIm_[k] = (float)std::sin(a);
+            }
+        }
+        for (int i = 0; i < m; ++i) { re[i] = x[2 * i] * win_[2 * i]; im[i] = x[2 * i + 1] * win_[2 * i + 1]; }
+        half_.run(re, im);
+        const double z0r = re[0], z0i = im[0];
+        for (int k = 1; k <= m / 2; ++k) {
+            const double ar = re[k], ai = im[k], br = re[m - k], bi = -im[m - k];
+            const double er = 0.5 * (ar + br), ei = 0.5 * (ai + bi);
+            const double ore = 0.5 * (ai - bi), oim = -0.5 * (ar - br);
+            const double c = splitRe_[k], s = splitIm_[k];
+            re[k] = (float)(er + c * ore - s * oim);
+            im[k] = (float)(ei + c * oim + s * ore);
+            re[m - k] = (float)(er - c * ore + s * oim);
+            im[m - k] = (float)(-ei + c * oim + s * ore);
+        }
+        re[0] = (float)(z0r + z0i); im[0] = 0.f;
+        re[m] = (float)(z0r - z0i); im[m] = 0.f;
+    } else {
+        for (int i = 0; i < size; ++i) { re[i] = x[i] * win_[i]; im[i] = 0.f; }
+        fft(size);
+    }
 
     const int half = size / 2;
     const float k = 2.f / ((float)size * winGain_);
