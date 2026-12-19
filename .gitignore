@@ -5,3 +5,6 @@ web/analyzer.wasm
 __pycache__/
 *.s16
 .DS_Store
+npm/dist/
+npm/LICENSE
+npm/node_modules/

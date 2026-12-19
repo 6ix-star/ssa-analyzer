@@ -16,6 +16,24 @@ locally in WebAssembly and never uploaded.
 
 <a href="https://6ix-star.github.io/ssa-analyzer/"><img src="docs/demo.png" width="640" alt="The web demo: waveform, tempo, loudness and the pitch-class profile of a beat"></a>
 
+## Install
+
+| | |
+|---|---|
+| JavaScript (browser, worker, Node) | `npm install ssa-analyzer` · [docs](npm/README.md) |
+| Python (wheels for Windows, macOS, Linux) | `pip install ssa-analyzer` · [docs](python/README.md) |
+| C++ | add this repository with CMake and link `ssa::analyzer` (see [Building](#building)) |
+
+```js
+import { analyze } from 'ssa-analyzer';
+const f = await analyze(audioBuffer);          // f.bpm, f.keyName, f.lufs ...
+```
+
+```python
+import ssa_analyzer
+f = ssa_analyzer.analyze_file("beat.wav")       # f["bpm"], f["key_name"], f["lufs"] ...
+```
+
 ## Why use it
 
 - **More exact tempo than Essentia.** The exact BPM (within 0.5) on 50.4% of GiantSteps Tempo against 37.1%, and on

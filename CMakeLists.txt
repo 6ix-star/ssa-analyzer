@@ -51,3 +51,13 @@ endif()
 
 install(TARGETS ssa_analyzer ARCHIVE DESTINATION lib LIBRARY DESTINATION lib)
 install(DIRECTORY include/ DESTINATION include)
+
+# Python module, built by scikit-build-core (pip install .)
+if(SKBUILD)
+    set_target_properties(ssa_analyzer PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    find_package(Python 3.10 REQUIRED COMPONENTS Interpreter Development.Module ${SKBUILD_SABI_COMPONENT})
+    find_package(nanobind CONFIG REQUIRED)
+    nanobind_add_module(_core STABLE_ABI NB_STATIC python/core.cpp)
+    target_link_libraries(_core PRIVATE ssa::analyzer)
+    install(TARGETS _core LIBRARY DESTINATION ssa_analyzer)
+endif()

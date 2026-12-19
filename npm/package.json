@@ -1,0 +1,59 @@
+{
+  "name": "ssa-analyzer",
+  "version": "1.0.0",
+  "description": "Tempo (BPM), key, LUFS loudness, true peak and spectral analysis for music. Dependency-free C++17 compiled to WebAssembly; runs in browsers, workers and Node. More exact than Essentia on tempo and key.",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "dist/analyzer.mjs",
+    "LICENSE",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "sh build.sh",
+    "test": "node test.mjs",
+    "prepublishOnly": "node test.mjs"
+  },
+  "keywords": [
+    "bpm",
+    "bpm-detection",
+    "tempo",
+    "key-detection",
+    "musical-key",
+    "lufs",
+    "loudness",
+    "ebu-r128",
+    "true-peak",
+    "audio-analysis",
+    "music-information-retrieval",
+    "mir",
+    "webassembly",
+    "wasm",
+    "web-audio",
+    "essentia"
+  ],
+  "author": "Timur Maisuradze, SIA SixStarAudio (https://sixstaraudio.com)",
+  "license": "MIT",
+  "homepage": "https://6ix-star.github.io/ssa-analyzer/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/6ix-star/ssa-analyzer.git",
+    "directory": "npm"
+  },
+  "bugs": {
+    "url": "https://github.com/6ix-star/ssa-analyzer/issues"
+  }
+}
