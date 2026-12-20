@@ -61,4 +61,4 @@ takes two to three seconds of CPU.
 
 ## License
 
-MIT © 2026 Timur Maisuradze, SIA SixStarAudio
+MIT © 2026 SIA SixStarAudio

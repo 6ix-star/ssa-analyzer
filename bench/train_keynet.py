@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio
+# Copyright (c) 2026 SIA SixStarAudio
 # SPDX-License-Identifier: MIT
 """Train the key network on GiantSteps MTG Key (dev) and write src/keynet_weights.h.
 
@@ -163,7 +163,7 @@ def export(path=OUT):
     body += arr('kDenseW', model.dense.weight.detach().numpy().ravel()) + arr('kDenseB', model.dense.bias.detach().numpy())
     body += arr('kOutW', model.out.weight.detach().numpy().ravel()) + arr('kOutB', model.out.bias.detach().numpy())
     with open(HEADER, 'w', encoding='utf-8', newline='\n') as f:
-        f.write('// Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio\n// SPDX-License-Identifier: MIT\n'
+        f.write('// Copyright (c) 2026 SIA SixStarAudio\n// SPDX-License-Identifier: MIT\n'
                 f'// Written by bench/train_keynet.py from {os.path.basename(path)}. Batch norm is folded into the convolutions.\n'
                 '#pragma once\nnamespace ssa {\nconstexpr bool kKeyNetTrained = true;\n'
                 f'constexpr int kKeyConvLayers = {LAYERS}, kKeyChannels = {CH}, kKeyHidden = {HIDDEN};\n'

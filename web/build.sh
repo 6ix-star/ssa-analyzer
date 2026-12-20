@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio
+# Copyright (c) 2026 SIA SixStarAudio
 # SPDX-License-Identifier: MIT
 # Builds web/analyzer.js + web/analyzer.wasm with Emscripten (emcc on PATH).
 set -e

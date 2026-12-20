@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio
+// Copyright (c) 2026 SIA SixStarAudio
 // SPDX-License-Identifier: MIT
 // Loudness after ITU-R BS.1770-4 and EBU Tech 3341/3342, and true peak after
 // BS.1770-4 Annex 2.

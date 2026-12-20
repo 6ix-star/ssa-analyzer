@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio
+// Copyright (c) 2026 SIA SixStarAudio
 // SPDX-License-Identifier: MIT
 // libKeyFinder on raw f32 mono 44.1 kHz from stdin; prints the key index (0 = A major ... 23 = Ab minor, 24 = silence).
 #include <keyfinder/keyfinder.h>

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio
+// Copyright (c) 2026 SIA SixStarAudio
 // SPDX-License-Identifier: MIT
 // The key network: a small convolutional net over a log-frequency spectrogram
 // (after Korzeniowski & Widmer, EUSIPCO 2017), trained on GiantSteps MTG Key

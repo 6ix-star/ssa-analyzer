@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio
+// Copyright (c) 2026 SIA SixStarAudio
 // SPDX-License-Identifier: MIT
 // Written by bench/train_keynet.py from keynet-16-5-64-0-synth-all-last.pt. Batch norm is folded into the convolutions.
 #pragma once

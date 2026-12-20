@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio
+# Copyright (c) 2026 SIA SixStarAudio
 # SPDX-License-Identifier: MIT
 """Draws docs/benchmark.svg, loudness.svg, others.svg and speed.svg from docs/results.json."""
 import json

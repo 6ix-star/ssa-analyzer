@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio
+# Copyright (c) 2026 SIA SixStarAudio
 # SPDX-License-Identifier: MIT
 cmake_minimum_required(VERSION 3.16)
 project(ssa_analyzer VERSION 1.0.0 LANGUAGES CXX)

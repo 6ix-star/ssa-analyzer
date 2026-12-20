@@ -67,4 +67,4 @@ TypeScript types are included.
 
 ## License
 
-MIT © 2026 Timur Maisuradze, SIA SixStarAudio
+MIT © 2026 SIA SixStarAudio

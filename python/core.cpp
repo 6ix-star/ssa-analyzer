@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio
+// Copyright (c) 2026 SIA SixStarAudio
 // SPDX-License-Identifier: MIT
 // Python binding: ssa_analyzer._core.analyze_channels(left, right, sample_rate) -> dict.
 #include "ssa/analyzer.h"

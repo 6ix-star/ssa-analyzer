@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio
+// Copyright (c) 2026 SIA SixStarAudio
 // SPDX-License-Identifier: MIT
 // ssa-analyzer — music analysis: tempo, key, loudness, spectral shape, dynamics.
 #pragma once

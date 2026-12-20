@@ -231,6 +231,6 @@ The web demo: `sh web/build.sh` with [Emscripten](https://emscripten.org) on the
 
 ## License
 
-MIT © 2026 Timur Maisuradze, SIA SixStarAudio. See [LICENSE](LICENSE). The demo's fonts, Orbitron and Geist, are
+MIT © 2026 SIA SixStarAudio. See [LICENSE](LICENSE). The demo's fonts, Orbitron and Geist, are
 under the SIL Open Font License (`web/fonts`). Built by [SixStarAudio](https://sixstaraudio.com) — the home of the [PULSTAR](https://sixstaraudio.com/pulstar)
 DAW, [free VST3 plugins](https://sixstaraudio.com/free-vst-plugins) and [free online audio tools](https://sixstaraudio.com/tools).

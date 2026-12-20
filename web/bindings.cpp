@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio
+// Copyright (c) 2026 SIA SixStarAudio
 // SPDX-License-Identifier: MIT
 // C entry point for the WebAssembly build. Writes the features into `out` (40 doubles):
 // duration, bpm, bpmConfidence, key, scale, keyStrength, tuningCents, lufs, lra,

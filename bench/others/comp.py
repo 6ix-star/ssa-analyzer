@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio
+# Copyright (c) 2026 SIA SixStarAudio
 # SPDX-License-Identifier: MIT
 """Other analyzers on our benchmark sets. usage: python comp.py TOOL SET [workers]
 Writes $MIR_DATASETS/cache/comp/SET.TOOL.json as {id: {bpm, key: [pc, scale] | None, strength}},

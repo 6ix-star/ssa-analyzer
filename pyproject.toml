@@ -9,7 +9,7 @@ description = "Tempo (BPM), key, LUFS loudness, true peak and spectral analysis 
 readme = "python/README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "Timur Maisuradze, SIA SixStarAudio" }]
+authors = [{ name = "SIA SixStarAudio" }]
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.23"]
 keywords = ["bpm", "tempo", "key detection", "lufs", "loudness", "ebu r128", "true peak", "audio analysis",

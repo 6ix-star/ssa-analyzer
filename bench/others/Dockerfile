@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio
+# Copyright (c) 2026 SIA SixStarAudio
 # SPDX-License-Identifier: MIT
 # The other analyzers, for the head-to-head in the README: madmom, Essentia, libKeyFinder, beat_this, DeepRhythm.
 # Their licences (AGPL, GPL, CC BY-NC-SA weights) apply to them; nothing of theirs is in this repository.

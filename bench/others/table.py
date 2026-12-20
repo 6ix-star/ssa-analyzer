@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio
+# Copyright (c) 2026 SIA SixStarAudio
 # SPDX-License-Identifier: MIT
 """Scores of ssa-analyzer and every other tool in cache/comp, with paired McNemar tests against ours.
 usage: MIR_DATASETS=... python bench/others/table.py"""

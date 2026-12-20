@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio
+// Copyright (c) 2026 SIA SixStarAudio
 // SPDX-License-Identifier: MIT
 // Every measurement against an answer known in advance: EBU Tech 3341/3342 for
 // loudness, a sine between its samples for true peak, and signals whose tempo, key,

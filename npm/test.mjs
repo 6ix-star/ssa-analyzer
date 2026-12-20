@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Timur Maisuradze, SIA SixStarAudio
+// Copyright (c) 2026 SIA SixStarAudio
 // SPDX-License-Identifier: MIT
 // Smoke test: a 120 BPM click with an A minor triad on every beat must read as 120 BPM, A minor.
 import assert from 'node:assert/strict';
