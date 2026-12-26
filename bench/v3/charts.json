@@ -1,0 +1,800 @@
+{
+ "measured": "2026-12-26",
+ "source": "every figure measured by us, on the same audio and labels",
+ "sets": {
+  "GiantSteps Key": {
+   "key": {
+    "n": 599,
+    "before": 68.1,
+    "after": 68.1,
+    "measured_by_us": true,
+    "before_ci95": [
+     64.3,
+     71.7
+    ],
+    "after_ci95": [
+     64.3,
+     71.7
+    ],
+    "gained": 0,
+    "lost": 0,
+    "p": 1.0,
+    "lost_ids": [],
+    "competitors": {
+     "madmom": {
+      "value": 67.8,
+      "measured_by_us": true,
+      "ours_only": 38,
+      "theirs_only": 36,
+      "p": 0.91
+     },
+     "libKeyFinder": {
+      "value": 60.6,
+      "measured_by_us": true,
+      "ours_only": 79,
+      "theirs_only": 34,
+      "p": 2.8e-05
+     },
+     "Essentia edmm": {
+      "value": 64.9,
+      "measured_by_us": true,
+      "ours_only": 65,
+      "theirs_only": 46,
+      "p": 0.087
+     },
+     "Essentia edma": {
+      "value": 58.6,
+      "measured_by_us": true,
+      "ours_only": 87,
+      "theirs_only": 30,
+      "p": 1.3e-07
+     },
+     "Essentia bgate": {
+      "value": 61.3,
+      "measured_by_us": true,
+      "ours_only": 67,
+      "theirs_only": 26,
+      "p": 2.5e-05
+     }
+    },
+    "rejected_key_network": {
+     "after": 70.1,
+     "after_ci95": [
+      66.3,
+      73.6
+     ],
+     "gained": 33,
+     "lost": 21,
+     "p": 0.13
+    }
+   },
+   "mirex": {
+    "n": 599,
+    "before": 74.7,
+    "after": 74.7,
+    "measured_by_us": true,
+    "competitors": {
+     "madmom": {
+      "value": 74.6,
+      "measured_by_us": true
+     },
+     "libKeyFinder": {
+      "value": 69.2,
+      "measured_by_us": true
+     },
+     "Essentia edmm": {
+      "value": 72.4,
+      "measured_by_us": true
+     },
+     "Essentia edma": {
+      "value": 66.6,
+      "measured_by_us": true
+     },
+     "Essentia bgate": {
+      "value": 69.3,
+      "measured_by_us": true
+     }
+    },
+    "rejected_key_network": {
+     "after": 75.5
+    }
+   }
+  },
+  "GiantSteps Tempo v2": {
+   "acc1": {
+    "n": 661,
+    "before": 67.0,
+    "after": 88.8,
+    "measured_by_us": true,
+    "before_ci95": [
+     63.3,
+     70.5
+    ],
+    "after_ci95": [
+     86.2,
+     91.0
+    ],
+    "gained": 163,
+    "lost": 19,
+    "p": 1e-29,
+    "lost_ids": [
+     "1698047",
+     "3173482",
+     "3190084",
+     "3194652",
+     "3244386",
+     "3343760",
+     "3344148",
+     "3743957",
+     "3754674",
+     "3789981",
+     "3829043",
+     "4071447",
+     "4107957",
+     "4153394",
+     "4283854",
+     "4313859",
+     "4517258",
+     "4845088",
+     "4896659"
+    ],
+    "competitors": {
+     "madmom": {
+      "value": 65.1,
+      "measured_by_us": true,
+      "ours_only": 193,
+      "theirs_only": 36,
+      "p": 3.8e-27
+     },
+     "beat_this": {
+      "value": 83.5,
+      "measured_by_us": true,
+      "ours_only": 74,
+      "theirs_only": 39,
+      "p": 0.0013
+     },
+     "DeepRhythm": {
+      "value": 71.3,
+      "measured_by_us": true,
+      "ours_only": 159,
+      "theirs_only": 43,
+      "p": 7.6e-17
+     },
+     "Essentia RhythmExtractor": {
+      "value": 60.1,
+      "measured_by_us": true,
+      "ours_only": 208,
+      "theirs_only": 18,
+      "p": 3.7e-42
+     },
+     "Essentia Percival": {
+      "value": 51.1,
+      "measured_by_us": true,
+      "ours_only": 283,
+      "theirs_only": 34,
+      "p": 5e-50
+     }
+    }
+   },
+   "acc2": {
+    "n": 661,
+    "before": 86.4,
+    "after": 97.3,
+    "measured_by_us": true,
+    "before_ci95": [
+     83.6,
+     88.8
+    ],
+    "after_ci95": [
+     95.7,
+     98.3
+    ],
+    "gained": 73,
+    "lost": 1,
+    "p": 7.9e-21,
+    "lost_ids": [
+     "4283854"
+    ],
+    "competitors": {
+     "madmom": {
+      "value": 94.4,
+      "measured_by_us": true,
+      "ours_only": 27,
+      "theirs_only": 8,
+      "p": 0.0019
+     },
+     "beat_this": {
+      "value": 92.6,
+      "measured_by_us": true,
+      "ours_only": 40,
+      "theirs_only": 9,
+      "p": 9.3e-06
+     },
+     "DeepRhythm": {
+      "value": 98.5,
+      "measured_by_us": true,
+      "ours_only": 3,
+      "theirs_only": 11,
+      "p": 0.057
+     },
+     "Essentia RhythmExtractor": {
+      "value": 82.9,
+      "measured_by_us": true,
+      "ours_only": 102,
+      "theirs_only": 7,
+      "p": 9.8e-23
+     },
+     "Essentia Percival": {
+      "value": 89.6,
+      "measured_by_us": true,
+      "ours_only": 56,
+      "theirs_only": 5,
+      "p": 5.6e-12
+     }
+    }
+   },
+   "exact": {
+    "n": 661,
+    "before": 18.9,
+    "after": 28.1,
+    "measured_by_us": true,
+    "before_ci95": [
+     16.1,
+     22.1
+    ],
+    "after_ci95": [
+     24.8,
+     31.7
+    ],
+    "gained": 75,
+    "lost": 14,
+    "p": 3e-11,
+    "lost_ids": [
+     "1698047",
+     "3173482",
+     "3190084",
+     "3194652",
+     "3343760",
+     "3743957",
+     "3829043",
+     "4107957",
+     "4153394",
+     "4283854",
+     "4313859",
+     "4517258",
+     "4845088",
+     "4896659"
+    ],
+    "competitors": {
+     "madmom": {
+      "value": 11.0,
+      "measured_by_us": true,
+      "ours_only": 140,
+      "theirs_only": 27,
+      "p": 1.4e-19
+     },
+     "beat_this": {
+      "value": 7.4,
+      "measured_by_us": true,
+      "ours_only": 159,
+      "theirs_only": 22,
+      "p": 8.3e-27
+     },
+     "DeepRhythm": {
+      "value": 32.4,
+      "measured_by_us": true,
+      "ours_only": 150,
+      "theirs_only": 178,
+      "p": 0.14
+     },
+     "Essentia RhythmExtractor": {
+      "value": 14.5,
+      "measured_by_us": true,
+      "ours_only": 112,
+      "theirs_only": 22,
+      "p": 1e-15
+     },
+     "Essentia Percival": {
+      "value": 16.0,
+      "measured_by_us": true,
+      "ours_only": 108,
+      "theirs_only": 28,
+      "p": 2.8e-12
+     }
+    }
+   }
+  },
+  "GiantSteps Tempo v1": {
+   "acc1": {
+    "n": 661,
+    "before": 59.3,
+    "after": 78.2,
+    "measured_by_us": true,
+    "before_ci95": [
+     55.5,
+     63.0
+    ],
+    "after_ci95": [
+     74.9,
+     81.2
+    ],
+    "gained": 147,
+    "lost": 22,
+    "p": 6.9e-24,
+    "lost_ids": [
+     "1905592",
+     "3062661",
+     "3089629",
+     "3244386",
+     "3344148",
+     "3743957",
+     "3801596",
+     "3829043",
+     "3886124",
+     "4071447",
+     "4107957",
+     "4149743",
+     "4153394",
+     "426992",
+     "4313859",
+     "4365752",
+     "4495270",
+     "4517258",
+     "4532060",
+     "4884993",
+     "5039329",
+     "5195826"
+    ],
+    "competitors": {
+     "madmom": {
+      "value": 59.6,
+      "measured_by_us": true,
+      "ours_only": 170,
+      "theirs_only": 47,
+      "p": 1.5e-17
+     },
+     "beat_this": {
+      "value": 73.5,
+      "measured_by_us": true,
+      "ours_only": 71,
+      "theirs_only": 40,
+      "p": 0.0042
+     },
+     "DeepRhythm": {
+      "value": 64.6,
+      "measured_by_us": true,
+      "ours_only": 142,
+      "theirs_only": 52,
+      "p": 7.6e-11
+     },
+     "Essentia RhythmExtractor": {
+      "value": 53.1,
+      "measured_by_us": true,
+      "ours_only": 193,
+      "theirs_only": 27,
+      "p": 4.2e-32
+     },
+     "Essentia Percival": {
+      "value": 45.4,
+      "measured_by_us": true,
+      "ours_only": 261,
+      "theirs_only": 44,
+      "p": 1.1e-38
+     }
+    }
+   },
+   "acc2": {
+    "n": 661,
+    "before": 79.6,
+    "after": 89.4,
+    "measured_by_us": true,
+    "before_ci95": [
+     76.3,
+     82.5
+    ],
+    "after_ci95": [
+     86.8,
+     91.5
+    ],
+    "gained": 69,
+    "lost": 4,
+    "p": 2.4e-16,
+    "lost_ids": [
+     "1418652",
+     "1905592",
+     "3801596",
+     "4283854"
+    ],
+    "competitors": {
+     "madmom": {
+      "value": 87.3,
+      "measured_by_us": true,
+      "ours_only": 28,
+      "theirs_only": 14,
+      "p": 0.044
+     },
+     "beat_this": {
+      "value": 85.9,
+      "measured_by_us": true,
+      "ours_only": 39,
+      "theirs_only": 16,
+      "p": 0.0027
+     },
+     "DeepRhythm": {
+      "value": 91.2,
+      "measured_by_us": true,
+      "ours_only": 2,
+      "theirs_only": 14,
+      "p": 0.0042
+     },
+     "Essentia RhythmExtractor": {
+      "value": 76.6,
+      "measured_by_us": true,
+      "ours_only": 96,
+      "theirs_only": 11,
+      "p": 4.3e-18
+     },
+     "Essentia Percival": {
+      "value": 81.8,
+      "measured_by_us": true,
+      "ours_only": 56,
+      "theirs_only": 6,
+      "p": 3e-11
+     }
+    }
+   },
+   "exact": {
+    "n": 661,
+    "before": 50.5,
+    "after": 66.1,
+    "measured_by_us": true,
+    "before_ci95": [
+     46.7,
+     54.3
+    ],
+    "after_ci95": [
+     62.4,
+     69.6
+    ],
+    "gained": 123,
+    "lost": 20,
+    "p": 2.8e-19,
+    "lost_ids": [
+     "3062661",
+     "3089629",
+     "3244386",
+     "3743957",
+     "3801596",
+     "3829043",
+     "3886124",
+     "4071447",
+     "4107957",
+     "4149743",
+     "4153394",
+     "426992",
+     "4313859",
+     "4365752",
+     "4495270",
+     "4517258",
+     "4532060",
+     "4884993",
+     "5039329",
+     "5195826"
+    ],
+    "competitors": {
+     "madmom": {
+      "value": 36.9,
+      "measured_by_us": true,
+      "ours_only": 232,
+      "theirs_only": 39,
+      "p": 1.3e-34
+     },
+     "beat_this": {
+      "value": 7.9,
+      "measured_by_us": true,
+      "ours_only": 395,
+      "theirs_only": 10,
+      "p": 7.3e-103
+     },
+     "DeepRhythm": {
+      "value": 19.8,
+      "measured_by_us": true,
+      "ours_only": 333,
+      "theirs_only": 27,
+      "p": 3.3e-68
+     },
+     "Essentia RhythmExtractor": {
+      "value": 37.8,
+      "measured_by_us": true,
+      "ours_only": 209,
+      "theirs_only": 22,
+      "p": 2e-39
+     },
+     "Essentia Percival": {
+      "value": 36.9,
+      "measured_by_us": true,
+      "ours_only": 230,
+      "theirs_only": 37,
+      "p": 3.2e-35
+     }
+    }
+   }
+  },
+  "GTZAN hip-hop": {
+   "key": {
+    "n": 81,
+    "before": 56.8,
+    "after": 56.8,
+    "measured_by_us": true,
+    "before_ci95": [
+     45.9,
+     67.0
+    ],
+    "after_ci95": [
+     45.9,
+     67.0
+    ],
+    "gained": 0,
+    "lost": 0,
+    "p": 1.0,
+    "lost_ids": [],
+    "competitors": {
+     "madmom": {
+      "value": 55.6,
+      "measured_by_us": true,
+      "ours_only": 10,
+      "theirs_only": 9,
+      "p": 1.0
+     },
+     "libKeyFinder": {
+      "value": 29.6,
+      "measured_by_us": true,
+      "ours_only": 25,
+      "theirs_only": 3,
+      "p": 2.7e-05
+     },
+     "Essentia edmm": {
+      "value": 44.4,
+      "measured_by_us": true,
+      "ours_only": 15,
+      "theirs_only": 5,
+      "p": 0.041
+     },
+     "Essentia edma": {
+      "value": 37.0,
+      "measured_by_us": true,
+      "ours_only": 25,
+      "theirs_only": 9,
+      "p": 0.009
+     },
+     "Essentia bgate": {
+      "value": 35.8,
+      "measured_by_us": true,
+      "ours_only": 24,
+      "theirs_only": 7,
+      "p": 0.0033
+     }
+    },
+    "rejected_key_network": {
+     "after": 55.6,
+     "after_ci95": [
+      44.7,
+      65.9
+     ],
+     "gained": 8,
+     "lost": 9,
+     "p": 1.0
+    }
+   },
+   "mirex": {
+    "n": 81,
+    "before": 61.7,
+    "after": 61.7,
+    "measured_by_us": true,
+    "competitors": {
+     "madmom": {
+      "value": 63.0,
+      "measured_by_us": true
+     },
+     "libKeyFinder": {
+      "value": 44.0,
+      "measured_by_us": true
+     },
+     "Essentia edmm": {
+      "value": 55.9,
+      "measured_by_us": true
+     },
+     "Essentia edma": {
+      "value": 46.4,
+      "measured_by_us": true
+     },
+     "Essentia bgate": {
+      "value": 46.9,
+      "measured_by_us": true
+     }
+    },
+    "rejected_key_network": {
+     "after": 63.2
+    }
+   },
+   "acc1": {
+    "n": 100,
+    "before": 96.0,
+    "after": 97.0,
+    "measured_by_us": true,
+    "before_ci95": [
+     90.2,
+     98.4
+    ],
+    "after_ci95": [
+     91.5,
+     99.0
+    ],
+    "gained": 3,
+    "lost": 2,
+    "p": 1.0,
+    "lost_ids": [
+     "00012",
+     "00098"
+    ],
+    "competitors": {
+     "madmom": {
+      "value": 94.0,
+      "measured_by_us": true,
+      "ours_only": 5,
+      "theirs_only": 2,
+      "p": 0.45
+     },
+     "beat_this": {
+      "value": 95.0,
+      "measured_by_us": true,
+      "ours_only": 5,
+      "theirs_only": 3,
+      "p": 0.73
+     },
+     "DeepRhythm": {
+      "value": 97.0,
+      "measured_by_us": true,
+      "ours_only": 2,
+      "theirs_only": 2,
+      "p": 1.0
+     },
+     "Essentia RhythmExtractor": {
+      "value": 95.0,
+      "measured_by_us": true,
+      "ours_only": 4,
+      "theirs_only": 2,
+      "p": 0.69
+     },
+     "Essentia Percival": {
+      "value": 96.0,
+      "measured_by_us": true,
+      "ours_only": 3,
+      "theirs_only": 2,
+      "p": 1.0
+     }
+    }
+   },
+   "acc2": {
+    "n": 100,
+    "before": 99.0,
+    "after": 100.0,
+    "measured_by_us": true,
+    "before_ci95": [
+     94.6,
+     99.8
+    ],
+    "after_ci95": [
+     96.3,
+     100.0
+    ],
+    "gained": 1,
+    "lost": 0,
+    "p": 1.0,
+    "lost_ids": [],
+    "competitors": {
+     "madmom": {
+      "value": 99.0,
+      "measured_by_us": true,
+      "ours_only": 1,
+      "theirs_only": 0,
+      "p": 1.0
+     },
+     "beat_this": {
+      "value": 98.0,
+      "measured_by_us": true,
+      "ours_only": 2,
+      "theirs_only": 0,
+      "p": 0.5
+     },
+     "DeepRhythm": {
+      "value": 100.0,
+      "measured_by_us": true,
+      "ours_only": 0,
+      "theirs_only": 0,
+      "p": 1.0
+     },
+     "Essentia RhythmExtractor": {
+      "value": 100.0,
+      "measured_by_us": true,
+      "ours_only": 0,
+      "theirs_only": 0,
+      "p": 1.0
+     },
+     "Essentia Percival": {
+      "value": 100.0,
+      "measured_by_us": true,
+      "ours_only": 0,
+      "theirs_only": 0,
+      "p": 1.0
+     }
+    }
+   },
+   "exact": {
+    "n": 100,
+    "before": 81.0,
+    "after": 81.0,
+    "measured_by_us": true,
+    "before_ci95": [
+     72.2,
+     87.5
+    ],
+    "after_ci95": [
+     72.2,
+     87.5
+    ],
+    "gained": 1,
+    "lost": 1,
+    "p": 1.0,
+    "lost_ids": [
+     "00098"
+    ],
+    "competitors": {
+     "madmom": {
+      "value": 51.0,
+      "measured_by_us": true,
+      "ours_only": 35,
+      "theirs_only": 5,
+      "p": 1.4e-06
+     },
+     "beat_this": {
+      "value": 23.0,
+      "measured_by_us": true,
+      "ours_only": 63,
+      "theirs_only": 5,
+      "p": 7.7e-14
+     },
+     "DeepRhythm": {
+      "value": 42.0,
+      "measured_by_us": true,
+      "ours_only": 42,
+      "theirs_only": 3,
+      "p": 8.7e-10
+     },
+     "Essentia RhythmExtractor": {
+      "value": 77.0,
+      "measured_by_us": true,
+      "ours_only": 8,
+      "theirs_only": 4,
+      "p": 0.39
+     },
+     "Essentia Percival": {
+      "value": 72.0,
+      "measured_by_us": true,
+      "ours_only": 14,
+      "theirs_only": 5,
+      "p": 0.064
+     }
+    }
+   }
+  }
+ },
+ "label_ceiling_tempo": {
+  "tracks": 661,
+  "v1_agrees_with_v2_acc1": 81.7,
+  "our_misses_on_v2": 74,
+  "of_which_right_by_v1": 21,
+  "of_which_half_or_double_or_third": 56
+ },
+ "note": "after = what the branch ships: new tempo octave network, key unchanged. Test sets were run once with the new models."
+}

@@ -1,33 +1,39 @@
 {
- "measured": "2026-09-28 (tempo), 2026-10-23 (loudness, descriptors, speed), 2026-12-16 (key, with the key network), 2026-12-17 (other analyzers, speed-up)",
+ "measured": "2026-12-26 (tempo, with the tempo network), 2026-10-23 (loudness, descriptors), 2026-12-16 (key), 2026-12-17 (other analyzers, speed)",
  "essentia": "Essentia 2.1-beta6-dev: RhythmExtractor2013 (multifeature), KeyExtractor (braw)",
  "tempo_key": [
   {
    "set": "GiantSteps Tempo v2",
-   "n": 660,
+   "n": 661,
    "metric": "Accuracy1",
-   "ours": 67.1,
-   "essentia": 59.8,
-   "only_ours": 85,
-   "only_essentia": 37,
-   "p": "<0.0001"
+   "ours": 88.8,
+   "essentia": 60.1,
+   "only_ours": 208,
+   "only_essentia": 18,
+   "p": 3.7e-42,
+   "previous": 67.0
   },
   {
    "set": "GiantSteps Tempo v2",
-   "n": 660,
+   "n": 661,
    "metric": "Accuracy2",
-   "ours": 86.5,
-   "essentia": 82.9
+   "ours": 97.3,
+   "essentia": 82.9,
+   "previous": 86.4,
+   "only_ours": 102,
+   "only_essentia": 7,
+   "p": 9.8e-23
   },
   {
    "set": "GiantSteps Tempo v1",
-   "n": 660,
+   "n": 661,
    "metric": "within 0.5 BPM",
-   "ours": 50.4,
-   "essentia": 37.1,
-   "only_ours": 105,
-   "only_essentia": 17,
-   "p": "<0.0001"
+   "ours": 66.1,
+   "essentia": 37.8,
+   "only_ours": 209,
+   "only_essentia": 22,
+   "p": 2e-39,
+   "previous": 50.5
   },
   {
    "set": "GiantSteps Key",
@@ -63,22 +69,31 @@
    "set": "GTZAN hip-hop",
    "n": 100,
    "metric": "Accuracy1",
-   "ours": 96.0,
-   "essentia": 95.0
+   "ours": 97.0,
+   "essentia": 95.0,
+   "previous": 96.0,
+   "only_ours": 4,
+   "only_essentia": 2,
+   "p": 0.69
   },
   {
    "set": "GTZAN hip-hop",
    "n": 100,
    "metric": "within 0.5 BPM",
    "ours": 81.0,
-   "essentia": 75.0
+   "essentia": 77.0,
+   "previous": 81.0,
+   "only_ours": 8,
+   "only_essentia": 4,
+   "p": 0.39
   },
   {
    "set": "Beats 2025-26 (private)",
    "n": 85,
    "metric": "Accuracy1",
    "ours": 85.9,
-   "essentia": 77.6
+   "essentia": 77.6,
+   "note": "measured 2026-09-28, before the tempo network; the audio is no longer kept"
   },
   {
    "set": "Beats 2025-26 (private)",
@@ -88,7 +103,8 @@
    "essentia": 70.6,
    "only_ours": 12,
    "only_essentia": 0,
-   "p": "0.0005"
+   "p": "0.0005",
+   "note": "measured 2026-09-28, before the tempo network; the audio is no longer kept"
   }
  ],
  "loudness_vs_ffmpeg_ebur128": {
@@ -116,7 +132,7 @@
   "essentia_seconds": 574
  },
  "others": {
-  "note": "2026-12-17, same sets and scoring (bench/others); GiantSteps Tempo 661 tracks, v2 labels for Accuracy1",
+  "note": "same sets and scoring (bench/others); GiantSteps Tempo 661 tracks, v2 labels for Accuracy1; ssa-analyzer tempo of 2026-12-26",
   "key_giantsteps_exact": {
    "ssa-analyzer": 68.1,
    "madmom (CNN)": 67.8,
@@ -136,7 +152,7 @@
   "tempo_giantsteps_acc1": {
    "beat_this": 83.5,
    "DeepRhythm": 71.3,
-   "ssa-analyzer": 67.0,
+   "ssa-analyzer": 88.8,
    "madmom": 65.1,
    "Essentia RhythmExtractor": 60.1,
    "Essentia Percival": 51.1
@@ -186,5 +202,40 @@
    "before": 4.9,
    "after": 2.25
   }
+ },
+ "tempo_by_speed": {
+  "set": "GiantSteps Tempo v2, Accuracy1",
+  "rows": [
+   [
+    "under 90",
+    50,
+    58,
+    32
+   ],
+   [
+    "90-115",
+    29,
+    97,
+    86
+   ],
+   [
+    "115-135",
+    190,
+    89,
+    93
+   ],
+   [
+    "135-155",
+    221,
+    94,
+    97
+   ],
+   [
+    "155-180",
+    165,
+    6,
+    90
+   ]
+  ]
  }
 }

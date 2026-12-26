@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")"
 mkdir -p dist
 em++ -O3 -msimd128 -std=c++17 -I../include \
-    ../src/analyzer.cpp ../src/descriptors.cpp ../src/loudness.cpp ../src/spectrum.cpp ../src/tempokey.cpp ../src/keynet.cpp \
+    ../src/analyzer.cpp ../src/descriptors.cpp ../src/loudness.cpp ../src/spectrum.cpp ../src/tempokey.cpp ../src/keynet.cpp ../src/temponet.cpp \
     ../web/bindings.cpp \
     -sMODULARIZE=1 -sEXPORT_ES6=1 -sEXPORT_NAME=createModule -sENVIRONMENT=web,worker,node -sSINGLE_FILE=1 \
     -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=2GB \

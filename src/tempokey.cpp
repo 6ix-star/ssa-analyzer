@@ -286,6 +286,41 @@ TempoResult detectTempo(const float* x, int n, const TempoKeyParams& p) {
         for (double tau = c * 0.98; tau <= c * 1.02; tau += 0.1) rival = std::max(rival, scoreAt(tau));
     }
     r.confidence = (float)(bestScore / (bestScore + rival));
+
+    // The pulse train says how fast the period repeats, not which level a listener counts: the
+    // network picks among the estimate's metrical relatives and the estimate keeps its precision.
+    float probs[kTempoBins], lowAc[kTempoLowLags];
+    if (p.tempoNet && tempoNet(x, n, probs, lowAc)) {
+        const auto lows = [&](double bpm) {
+            const int lag = std::min((int)(60.0 * kTempoKeyRate / kTempoHopSize / bpm), kTempoLowLags - 2);
+            return std::max(lowAc[lag], lowAc[lag + 1]);
+        };
+        const double mult[] = { 1.0, 0.5, 2.0 / 3.0, 0.75, 4.0 / 3.0, 1.5, 2.0 };
+        float mass[7], top = -1.f;
+        int pick = 0;
+        for (int i = 0; i < 7; ++i) {
+            const double bpm = r.bpm * mult[i];
+            mass[i] = tempoMass(probs, (float)bpm);
+            if (i != 0 && (bpm < p.minBpm || bpm > p.maxBpm)) continue;
+            // Double time needs low onsets at the faster rate too: a kick on each slow beat with a
+            // hat between has none.
+            if (mult[i] == 2.0 && lows(bpm) < 0.05f * std::max(lows(r.bpm), 0.f)) continue;
+            const float v = mass[i] * (i == 0 ? p.stayBias : 1.f);
+            if (v > top) { top = v; pick = i; }
+        }
+        float other = 0.f;
+        for (int i = 0; i < 7; ++i) if (i != pick) other = std::max(other, mass[i]);
+        r.confidence = mass[pick] + other > 0 ? mass[pick] / (mass[pick] + other) : 0.5f;
+        if (pick != 0) {
+            const double tau0 = fine / mult[pick];
+            double best = -1, at = tau0;
+            for (double tau = tau0 * 0.985; tau <= tau0 * 1.015; tau += 0.005) {
+                const double s = train(tau, std::max(1, std::min(8, (int)((maxLag - 1) / tau))));
+                if (s > best) { best = s; at = tau; }
+            }
+            r.bpm = (float)(60.0 * fps / at);
+        }
+    }
     return r;
 }
 

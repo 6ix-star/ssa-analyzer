@@ -15,6 +15,7 @@ option(SSA_BUILD_BENCH "Build the tempo/key benchmark runner" OFF)
 
 add_library(ssa_analyzer
     src/analyzer.cpp
+    src/temponet.cpp
     src/descriptors.cpp
     src/loudness.cpp
     src/spectrum.cpp

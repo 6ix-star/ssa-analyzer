@@ -72,6 +72,8 @@ struct TempoKeyParams {
     float priorBpm       = 120.f;
     float priorOctaves   = 1.f;
     int   pulses         = 8;
+    bool  tempoNet       = true;     // the network picks the metrical level; false = the prior alone
+    float stayBias       = 1.5f;     // how much it must prefer another level before the estimate moves
 };
 
 struct KeyResult {
@@ -100,6 +102,17 @@ constexpr int kKeyFrameSize = 4096, kKeyHopSize = 2205;
 int keySpectrogram(const float* x, int n, float tuningCents, std::vector<float>& out);
 // 24 scores (12 major, then 12 minor, tonic C first) from a spectrogram as above.
 bool keyNet(const float* spec, int frames, float logits[24]);
+
+// The spectrogram the tempo network reads: kTempoBands log mel magnitudes a frame, 21.5 frames a second.
+constexpr int kTempoBands = 40, kTempoFrameSize = 1024, kTempoHopSize = 512;
+int tempoSpectrogram(const float* x, int n, std::vector<float>& out);
+// The tempo network's probabilities over kTempoBins tempi, 30 BPM upward, 36 an octave. False when the
+// recording is too short (under 8 s) for it to have an opinion. lowAc is the autocorrelation of the
+// onsets under 250 Hz, by lag in frames.
+constexpr int kTempoBins = 120, kTempoLowLags = 32;
+bool tempoNet(const float* x, int n, float probs[kTempoBins], float lowAc[kTempoLowLags]);
+// The probability within a sixteenth of an octave of `bpm`.
+float tempoMass(const float probs[kTempoBins], float bpm);
 
 // Windowed-sinc resampling to kTempoKeyRate.
 int  resampledLength(int n, float sampleRate);

@@ -33,7 +33,7 @@ static bool setParam(TempoKeyParams& p, const std::string& kv) {
         { "minHz", &p.minHz }, { "maxHz", &p.maxHz }, { "bassMaxHz", &p.bassMaxHz }, { "harmDecay", &p.harmDecay },
         { "peakFloorDb", &p.peakFloorDb }, { "chromaGamma", &p.chromaGamma }, { "minorBias", &p.minorBias },
         { "fluxGamma", &p.fluxGamma }, { "minBpm", &p.minBpm }, { "maxBpm", &p.maxBpm },
-        { "priorBpm", &p.priorBpm }, { "priorOctaves", &p.priorOctaves },
+        { "priorBpm", &p.priorBpm }, { "priorOctaves", &p.priorOctaves }, { "stayBias", &p.stayBias },
     };
     const std::map<std::string, int*> ints = {
         { "keyFrame", &p.keyFrame }, { "keyHop", &p.keyHop }, { "harmonics", &p.harmonics },
@@ -41,6 +41,7 @@ static bool setParam(TempoKeyParams& p, const std::string& kv) {
     };
     if (k == "estimateTuning") { p.estimateTuning = v != 0; return true; }
     if (k == "keyNet") { p.keyNet = v != 0; return true; }
+    if (k == "tempoNet") { p.tempoNet = v != 0; return true; }
     if (auto it = floats.find(k); it != floats.end()) { *it->second = (float)v; return true; }
     if (auto it = ints.find(k); it != ints.end()) { *it->second = (int)v; return true; }
     return false;
@@ -60,7 +61,7 @@ static std::vector<float> readPcm(const std::string& path) {
 
 int main(int argc, char** argv) {
     TempoKeyParams p;
-    std::string list, only, specDir;
+    std::string list, only, specDir, melDir;
     bool dump = false;
     std::vector<float> weights;
     int threads = (int)std::thread::hardware_concurrency();
@@ -71,6 +72,7 @@ int main(int argc, char** argv) {
         else if (s == "--only" && a + 1 < argc) only = argv[++a];
         else if (s == "--dump") dump = true;
         else if (s == "--spec" && a + 1 < argc) specDir = argv[++a];
+        else if (s == "--mel" && a + 1 < argc) melDir = argv[++a];
         else if (s == "--weights" && a + 1 < argc) {
             std::ifstream wf(argv[++a]);
             for (float v; wf >> v;) weights.push_back(v);
@@ -97,14 +99,20 @@ int main(int argc, char** argv) {
     auto work = [&] {
         for (size_t j; (j = next++) < items.size();) {
             const std::vector<float> x = readPcm(items[j].second);
-            const TempoResult t = only == "key" ? TempoResult() : detectTempo(x.data(), (int)x.size(), p);
-            const KeyResult k = only == "tempo" ? KeyResult() : detectKey(x.data(), (int)x.size(), p);
+            const TempoResult t = only == "key" || only == "none" ? TempoResult() : detectTempo(x.data(), (int)x.size(), p);
+            const KeyResult k = only == "tempo" || only == "none" ? KeyResult() : detectKey(x.data(), (int)x.size(), p);
             if (!specDir.empty()) {
                 // The network's input, for bench/train_keynet.py: frames x kKeyBands float32.
                 std::vector<float> spec;
                 keySpectrogram(x.data(), (int)x.size(), k.tuningCents, spec);
                 std::ofstream(specDir + "/" + items[j].first + ".f32", std::ios::binary)
                     .write((const char*)spec.data(), (std::streamsize)(spec.size() * sizeof(float)));
+            }
+            if (!melDir.empty()) {
+                std::vector<float> mel;
+                tempoSpectrogram(x.data(), (int)x.size(), mel);
+                std::ofstream(melDir + "/" + items[j].first + ".f32", std::ios::binary)
+                    .write((const char*)mel.data(), (std::streamsize)(mel.size() * sizeof(float)));
             }
             char buf[256];
             std::snprintf(buf, sizeof buf, "%s\t%.3f\t%.3f\t%d\t%d\t%.4f\t%.1f", items[j].first.c_str(),

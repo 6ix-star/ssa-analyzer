@@ -10,8 +10,9 @@ detection in the [PULSTAR](https://sixstaraudio.com/pulstar) DAW. Measured again
 
 | | ssa-analyzer | Essentia |
 |---|---|---|
-| Tempo within 0.5 BPM, GiantSteps Tempo | **50.4%** | 37.1% |
-| Tempo within 0.5 BPM, hip-hop beats 2025–26 | **84.7%** | 70.6% |
+| Right tempo (Accuracy1), GiantSteps Tempo | **88.8%** | 60.1% |
+| Tempo within 0.5 BPM, GiantSteps Tempo | **66.1%** | 37.8% |
+| Tempo within 0.5 BPM, GTZAN hip-hop | **81%** | 77% |
 | Key exact, GiantSteps Key | **68.1%** | 60.4% |
 | Key exact, GTZAN hip-hop | **56.8%** | 39.5% |
 | Integrated loudness vs FFmpeg `ebur128` | within **0.06 LU** | up to 0.83 LU off |

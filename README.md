@@ -1,7 +1,8 @@
 # ssa-analyzer
 
 **Tempo, key, loudness and spectral analysis for music, in dependency-free C++17.**
-MIT-licensed, compiles to native code and to a 680 KB WebAssembly module (most of it the key network's weights).
+It names the right tempo on 88.8% of GiantSteps, ahead of every other analyzer we ran, a 2024 transformer included.
+MIT-licensed, compiles to native code and to a small WebAssembly module (most of it the two networks' weights).
 
 [![CI](https://github.com/6ix-star/ssa-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/6ix-star/ssa-analyzer/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-7c9cff.svg)](LICENSE)
@@ -9,10 +10,13 @@ MIT-licensed, compiles to native code and to a 680 KB WebAssembly module (most o
 
 This is the engine behind the [SixStarAudio Analyzer](https://sixstaraudio.com/analyzer) and the tempo and key
 detection in the [PULSTAR](https://sixstaraudio.com/pulstar) DAW. It replaced Essentia in both, and was only
-allowed to once it measured better.
+allowed to once it measured better. The tempo network of 26 December 2026 is here first; the products still run the
+version before it.
 
 **[Try it in your browser →](https://6ix-star.github.io/ssa-analyzer/)** Drop a track; it is analysed
 locally in WebAssembly and never uploaded.
+
+<img src="docs/tempo.svg" alt="Tempo accuracy on GiantSteps: ssa-analyzer 88.8%, beat_this 83.5%, DeepRhythm 71.3%, madmom 65.1%, Essentia 60.1%">
 
 <a href="https://6ix-star.github.io/ssa-analyzer/"><img src="docs/demo.png" width="640" alt="The web demo: waveform, tempo, loudness and the pitch-class profile of a beat"></a>
 
@@ -36,41 +40,59 @@ f = ssa_analyzer.analyze_file("beat.wav")       # f["bpm"], f["key_name"], f["lu
 
 ## Why use it
 
-- **More exact tempo than Essentia.** The exact BPM (within 0.5) on 50.4% of GiantSteps Tempo against 37.1%, and on
-  84.7% of recent hip-hop beats against 70.6%. Both differences are significant (McNemar, p < 0.001).
+- **The right tempo more often than anything else we measured.** 88.8% on GiantSteps Tempo against 83.5% for
+  beat_this, 71.3% for DeepRhythm, 65.1% for madmom and 60.1% for Essentia, from a network of 28,000 weights
+  (113 KB). All four differences are significant (McNemar, p ≤ 0.0013).
+- **And the exact one.** Within 0.5 BPM on 66.1% of GiantSteps against 37.8% for Essentia, and on 81% of GTZAN
+  hip-hop, where the deep beat trackers manage 23 to 51%.
 - **Better key detection than Essentia.** A small convolutional network, run by plain C++ with no ML runtime:
   68.1% exact on GiantSteps Key against 60.4%, and 56.8% against 39.5% on GTZAN hip-hop (both significant).
 - **Loudness that follows BS.1770-4 to the letter.** Within 0.06 LU of FFmpeg's `ebur128` reference on every track
   tested; Essentia was off by up to 0.83 LU.
 - **Faster than the Essentia pipeline it replaced:** 3.5× with the key network, and the December 2026 speed-up
   (a real-input SIMD FFT, vectorised convolutions) more than halved the time again: 5.1 → 2.35 s of CPU for a
-  three-minute track, with tempo and key unchanged on all 2,785 benchmark tracks.
+  three-minute track. The tempo network adds about 1%.
 - **Measured against the others, not only Essentia:** on key it matches madmom's CNN and beats Essentia's EDM
-  profiles and libKeyFinder; on hip-hop tempo it is the most exact of all six (see below).
+  profiles and libKeyFinder (see below).
 - **MIT, not AGPL.** Ship it inside closed-source apps, plugins and servers.
-- **No dependencies.** Six source files with their own FFT, resampler and network; the native and WebAssembly builds agree.
+- **No dependencies.** Seven source files with their own FFT, resampler and network; the native and WebAssembly builds agree.
 
 ## Benchmarks
 
 <img src="docs/benchmark.svg" alt="Tempo and key accuracy against Essentia">
 
-Every parameter was tuned and the key network trained on one set (GiantSteps MTG Key); every number below comes
-from sets the tuning and the training never saw.
+Nothing below was tuned or trained on the tracks it is measured on. The key network saw GiantSteps MTG Key; the tempo
+network saw the same audio, Ballroom, and GTZAN without its hip-hop ([`bench/v3`](bench/v3)). Training audio that
+turned out to overlap a test set was found by fingerprint and removed.
 Essentia ran as `RhythmExtractor2013` (multifeature) and `KeyExtractor` with the `braw` profile, which scored best of
 its profiles on beats.
 
 | set | metric | sixstaraudio | Essentia | right only in ours / only in Essentia |
 |---|---|---|---|---|
-| GiantSteps Tempo, 660 EDM tracks | Accuracy1 / Accuracy2 | **67.1% / 86.5%** | 59.8% / 82.9% | 85 / 37, p < 0.0001 |
-| GiantSteps Tempo, Beatport labels | within 0.5 BPM | **50.4%** | 37.1% | 105 / 17, p < 0.0001 |
+| GiantSteps Tempo, 661 EDM tracks | Accuracy1 / Accuracy2 | **88.8% / 97.3%** | 60.1% / 82.9% | 208 / 18, p < 0.0001 |
+| GiantSteps Tempo, Beatport labels | within 0.5 BPM | **66.1%** | 37.8% | 209 / 22, p < 0.0001 |
 | GiantSteps Key, 599 EDM tracks | exact / MIREX | **68.1% / 74.7** | 60.4% / 68.5 | 67 / 21, p < 0.0001 |
-| GTZAN hip-hop, 100 excerpts | key / Accuracy1 / within 0.5 BPM | **56.8% / 96% / 81%** | 39.5% / 95% / 75% | key: 21 / 7, p = 0.013 |
+| GTZAN hip-hop, 100 excerpts | key / Accuracy1 / within 0.5 BPM | **56.8% / 97% / 81%** | 39.5% / 95% / 77% | key: 21 / 7, p = 0.013 |
 | Hip-hop beats 2025–26, 85 tracks* | Accuracy1 / within 0.5 BPM | **85.9% / 84.7%** | 77.6% / 70.6% | within 0.5: 12 / 0, p = 0.0005 |
 
 \* From 69 producers on YouTube, BPM and key as the producers labelled them. Not redistributable, so not in the
-reproducible set; the audio is no longer kept, so the key network was not measured on it.
+reproducible set; the audio is no longer kept, so neither network was measured on it: these are the numbers of the
+version before them.
 
-Tempo and key are both clear wins now. Before the key network (December 2026) key was a statistical tie: the
+### What the tempo network changed, and what it cost
+
+<img src="docs/ranges.svg" alt="Accuracy1 by tempo range before and after the tempo network: under 90 BPM 58 to 32, 90-115 97 to 86, 115-135 89 to 93, 135-155 94 to 97, 155-180 6 to 90">
+
+The estimator always found the pulse; it named drum & bass at half its tempo. The network only chooses among the
+metrical relatives of that estimate, and it took GiantSteps from 67.0% to 88.8% (163 tracks gained, 19 lost).
+
+**Slow electronic tracks got worse:** under 90 BPM, 32% instead of 58% now, because they are named at double time. On
+GTZAN hip-hop, where 87 of the 100 tracks are under 115 BPM, there was no such loss (96% → 97%, 3 gained, 2 lost). If your music
+is slow, `TempoKeyParams::tempoNet = false` gives the earlier behaviour.
+
+### Key
+
+Before the key network (December 2026) key was a statistical tie: the
 profile detector scored 61.8% / 70.0 on GiantSteps Key and 42% on GTZAN hip-hop; the network beats it on both
 (68 / 30 tracks, p = 0.0002, and 16 / 4, p = 0.012). The network is the recipe of Korzeniowski & Widmer
 (EUSIPCO 2017), trained on the same set they used; larger networks trained on more data report a few points more.
@@ -98,18 +120,19 @@ tracks only one of the two got right (McNemar's exact test).
 
 | tool | GiantSteps Acc1 | ours / theirs | GTZAN hip-hop Acc1 / within 0.5 BPM | within 0.5: ours / theirs |
 |---|---|---|---|---|
-| beat_this (2024, BPM from beats) | **83.5%** | 47 / 156, p < 0.0001 | 95% / 23% | 63 / 5, p < 0.0001 |
-| DeepRhythm | 71.3% | 14 / 42, p = 0.0002 | 97% / 42% | 42 / 3, p < 0.0001 |
-| **ssa-analyzer** | 67.0% | | 96% / **81%** | |
-| madmom `TempoEstimationProcessor` | 65.1% | 105 / 92, p = 0.39 | 94% / 51% | 35 / 5, p < 0.0001 |
-| Essentia `RhythmExtractor2013` | 60.1% | 84 / 38, p < 0.0001 | 95% / 77% | 7 / 3, p = 0.34 |
-| Essentia `PercivalBpmEstimator` | 51.1% | 131 / 26, p < 0.0001 | 96% / 72% | 14 / 5, p = 0.064 |
+| **ssa-analyzer** | **88.8%** | | **97%** / **81%** | |
+| beat_this (2024, BPM from beats) | 83.5% | 74 / 39, p = 0.0013 | 95% / 23% | 63 / 5, p < 0.0001 |
+| DeepRhythm | 71.3% | 159 / 43, p < 0.0001 | **97%** / 42% | 42 / 3, p < 0.0001 |
+| madmom `TempoEstimationProcessor` | 65.1% | 193 / 36, p < 0.0001 | 94% / 51% | 35 / 5, p < 0.0001 |
+| Essentia `RhythmExtractor2013` | 60.1% | 208 / 18, p < 0.0001 | 95% / 77% | 8 / 4, p = 0.39 |
+| Essentia `PercivalBpmEstimator` | 51.1% | 283 / 34, p < 0.0001 | 96% / 72% | 14 / 5, p = 0.064 |
 
-So: on key the network ties the best open model and its weights are MIT; on tempo the deep beat trackers pick the
-metrical level of EDM better (beat_this by 16 points), while on hip-hop every tool finds the level and ours is the
-one that gets the BPM exact — what a DAW needs when it sets its tempo from the answer. The published state of the
-art on GiantSteps Tempo v2 is about 90% (TempoCNN, Schreiber & Müller 2018), not reproduced here because its code
-and weights are AGPL / non-commercial.
+So: on key the network ties the best open model and its weights are MIT. On tempo it names the level a listener taps
+more often than any tool here. Two honest exceptions: with octave errors forgiven (Accuracy2) DeepRhythm has 98.5% to
+our 97.3%, and on hip-hop every tool finds the level, so the difference there is precision, where Essentia is close.
+The published state of the art on GiantSteps Tempo v2 is about 90% (TempoCNN, Schreiber & Müller 2018), not
+reproduced here because its code and weights are AGPL / non-commercial. The two label sets of GiantSteps agree with
+each other on 81.7% of the tracks, so there is not much room left above.
 
 ### Speed
 
@@ -119,7 +142,7 @@ One core of an i7-11800H, a three-minute track. The December 2026 pass changed h
 what they are: the spectrum is a real-input radix-4 SIMD FFT (115 → 15 µs per 4096-point frame, and more exact:
 −145 dB against a double-precision DFT, the old FFT −100), the key network's convolutions run four channels at a
 time with each sum in the same order, and onset detection lost its `atan2`/`cos`. Tempo and key came out identical
-on all 2,785 benchmark tracks; the calibration suite (`ctest`) passes unchanged.
+on all 2,785 benchmark tracks. The chart was drawn before the tempo network, which costs about 1% more.
 
 ### Loudness and the other descriptors
 
@@ -200,8 +223,13 @@ target_link_libraries(your_app PRIVATE ssa::analyzer)
 **Tempo.** Spectral flux in 24 log-spaced bands, each band log-compressed first so a hi-hat's rise counts next to a
 kick's. The autocorrelation of that onset signal is read at each candidate period's first eight multiples, so a
 period is scored by the whole pulse train rather than one lag (Percival & Tzanetakis 2014). A log-normal prior
-around 120 BPM settles the metrical level (Ellis 2007), and the winner is refined against its far multiples, where
+around 120 BPM gives a first metrical level (Ellis 2007), and the winner is refined against its far multiples, where
 one frame of error is an eighth of a frame in the period.
+
+A network of 28,000 weights then says which level a listener would count: 40 mel bands, learned onsets, their
+autocorrelation on a logarithmic tempo grid. It can only move the estimate to ½, ⅔, ¾, 4/3, 3/2 or 2 times itself, it
+has to prefer the new level by half as much again, and it may double only when there are low onsets at the faster rate
+(a kick with a hat between is not double time). The digits after the point always come from the estimator.
 
 **Key.** Spectral peaks at 11 kHz give the tuning, taken as their circular mean. A log-frequency spectrogram,
 24 bands an octave (two a semitone) from C2 to C7, centred on that tuning, five frames a second, goes
@@ -231,6 +259,7 @@ The web demo: `sh web/build.sh` with [Emscripten](https://emscripten.org) on the
 
 ## License
 
-MIT © 2026 SIA SixStarAudio. See [LICENSE](LICENSE). The demo's fonts, Orbitron and Geist, are
+MIT © 2026 SIA SixStarAudio. See [LICENSE](LICENSE). The tempo network was trained with Hendrik Schreiber's tempo labels
+for GiantSteps MTG Key ([Zenodo 3553592](https://zenodo.org/records/3553592), CC BY 4.0). The demo's fonts, Orbitron and Geist, are
 under the SIL Open Font License (`web/fonts`). Built by [SixStarAudio](https://sixstaraudio.com) — the home of the [PULSTAR](https://sixstaraudio.com/pulstar)
 DAW, [free VST3 plugins](https://sixstaraudio.com/free-vst-plugins) and [free online audio tools](https://sixstaraudio.com/tools).
